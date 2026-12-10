@@ -35,7 +35,9 @@ const CHAR_EXPR = {
   selene: ['neutral', 'surprised', 'smile'],
   observer: ['neutral'],
   shade: ['neutral'],
-  wisp: ['neutral']
+  wisp: ['neutral'],
+  wolf: ['neutral'],
+  golem: ['neutral']
 };
 const FILES = { bg: {}, ch: {}, music: new Set() };
 function probeImg(url) {
@@ -227,7 +229,7 @@ ${faceSVG({ cx: 200, ey: 232, sep: 32, my: 268, gid: u + 'i', expr, brow: '#8a93
 <path d="M138 200 C124 270 130 340 146 400 C158 340 158 270 152 212Z M262 200 C276 270 270 340 254 400 C242 340 242 270 248 212Z" fill="url(#${u}h)" stroke="#a8b2d2" stroke-width="1.5"/>
 </svg>`;
 }
-const SPR = { wisp: wispSVG, gyro: gyroSVG, ara: araSVG, shiro: shiroSVG, selene: seleneSVG, observer: observerSVG, shade: shadeSVG };
+const SPR = { wolf: wolfSVG, golem: golemSVG, wisp: wispSVG, gyro: gyroSVG, ara: araSVG, shiro: shiroSVG, selene: seleneSVG, observer: observerSVG, shade: shadeSVG };
 function spriteHTML(who, expr) {
   const key = `${who}_${expr}`;
   if (FILES.ch[key]) return { html: `<img src="${FILES.ch[key]}" alt="">`, custom: true };
@@ -553,6 +555,22 @@ function bgLimbo() {
 function bgDawn() {
   return bgMeadow().replace('</svg>', `<rect width="1280" height="720" fill="#ff9ab0" opacity=".2"/><g fill="#5a3a50"><rect x="1010" y="380" width="90" height="70"/><path d="M996 380 L1055 330 L1114 380Z"/></g><rect x="1040" y="410" width="12" height="20" fill="#ffd88a"/></svg>`);
 }
+function wolfSVG() {
+  const u = 'u' + (UID++);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a5a"/><stop offset="1" stop-color="#0a0414"/></linearGradient></defs>
+<path d="M60 760 C40 600 90 520 130 480 L110 380 L160 420 L200 400 L250 420 L290 380 L270 480 C320 520 360 600 340 760Z" fill="url(#${u})"/><path d="M140 470 C140 440 160 430 200 430 C240 430 260 440 260 470 C260 520 230 560 200 560 C170 560 140 520 140 470Z" fill="#1a0a2e"/>
+<path d="M120 400 L110 340 L160 390Z M280 400 L290 340 L240 390Z" fill="#2a1040"/><ellipse cx="168" cy="476" rx="15" ry="9" fill="#ff5a9a" class="glowp"/><ellipse cx="232" cy="476" rx="15" ry="9" fill="#ff5a9a" class="glowp"/>
+<path d="M170 530 L180 560 L190 534 M210 534 L220 560 L230 530" fill="#fff"/><path d="M40 680 C0 640 20 560 60 540 M360 680 C400 640 380 560 340 540" stroke="#2a1040" stroke-width="22" fill="none" stroke-linecap="round"/></svg>`;
+}
+function golemSVG() {
+  const u = 'm' + (UID++);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8c9e"/><stop offset="1" stop-color="#4a4c5e"/></linearGradient></defs>
+<rect x="110" y="330" width="180" height="260" rx="20" fill="url(#${u})" stroke="#2a2d3c" stroke-width="5"/><rect x="150" y="200" width="100" height="120" rx="16" fill="url(#${u})" stroke="#2a2d3c" stroke-width="5"/>
+<rect x="30" y="350" width="80" height="250" rx="22" fill="url(#${u})" stroke="#2a2d3c" stroke-width="5"/><rect x="290" y="350" width="80" height="250" rx="22" fill="url(#${u})" stroke="#2a2d3c" stroke-width="5"/>
+<rect x="120" y="590" width="60" height="190" rx="14" fill="url(#${u})" stroke="#2a2d3c" stroke-width="5"/><rect x="220" y="590" width="60" height="190" rx="14" fill="url(#${u})" stroke="#2a2d3c" stroke-width="5"/>
+<ellipse cx="178" cy="255" rx="13" ry="9" fill="#7fd0ff" class="glowp"/><ellipse cx="222" cy="255" rx="13" ry="9" fill="#7fd0ff" class="glowp"/><path d="M175 295 L225 295" stroke="#2a2d3c" stroke-width="6"/>
+<circle cx="200" cy="440" r="30" fill="none" stroke="#7fd0ff" stroke-width="5" class="glowp"/><circle cx="200" cy="440" r="10" fill="#7fd0ff" class="glowp"/><path d="M130 360 L160 400 M270 520 L240 560" stroke="#2a2d3c" stroke-width="4"/></svg>`;
+}
 function wispSVG() {
   const u = 'w' + (UID++);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800"><defs><radialGradient id="${u}" cx=".5" cy=".4"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9fd8ff"/><stop offset="1" stop-color="#5a3fd0" stop-opacity="0"/></radialGradient></defs>
@@ -703,6 +721,13 @@ const Snd = (() => {
       case 'heal': [523, 659, 784, 1047].forEach((f, i) => tone(f, null, 1, 'sine', .1, i * .1)); break;
       case 'heartbeat': tone(70, 40, .18, 'sine', .5); tone(70, 40, .18, 'sine', .4, .28); tone(70, 40, .18, 'sine', .5, 1.1); tone(70, 40, .18, 'sine', .4, 1.38); break;
       case 'wind': noise(2.4, 300, 1400, .16, 'bandpass'); break;
+      case 'slash': noise(.18, 6000, 1500, .4); tone(1800, 600, .14, 'sawtooth', .18); break;
+      case 'hit': tone(160, 50, .22, 'square', .3); noise(.2, 900, 150, .35, 'lowpass'); break;
+      case 'magic': [440, 660, 880, 1320, 1760].forEach((f, i) => tone(f, f * 1.5, .4, 'sine', .1, i * .05)); noise(.5, 1000, 5000, .1); break;
+      case 'shield': tone(300, 900, .3, 'triangle', .18); tone(600, 1200, .4, 'sine', .12, .08); break;
+      case 'howl': tone(300, 700, .6, 'sawtooth', .16); tone(700, 380, .8, 'sawtooth', .14, .6); break;
+      case 'rumble': noise(1.4, 200, 50, .5, 'lowpass'); tone(50, 30, 1.2, 'sine', .4); break;
+      case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, null, .8, 'triangle', .14, i * .1)); break;
       case 'splash': noise(.5, 2000, 700, .22); noise(.4, 1500, 600, .16, 'bandpass', .12); break;
     }
   }
@@ -784,6 +809,7 @@ const flash = () => ({ t: 'flash' });
 const cg = id => ({ t: 'cg', id });
 const wait = ms => ({ t: 'wait', ms });
 
+const hit = () => [sfx('slash'), shake(), sfx('hit')];
 const STORY = [
   /* ---------------- BAB 1 ---------------- */
   chap('BAB 1', 'Dunia yang Tidak Kukenal', 'A SECOND CHANCE'),
@@ -1370,6 +1396,19 @@ fade('black', 1400), wait(300),
   sl('Itu baru retakan pertama. Akan ada lebih banyak.', 'neutral'),
 
   /* ---------------- BAB 10 ---------------- */
+  ...sc('cottage', 'night', 'cottage'),
+  show('gyro', 'sad', 'left'), show('ara', 'worried', 'right'),
+  n('Malam itu rumah Ara terasa lebih sunyi dari biasanya. Retakan di langit masih terbayang di mata mereka berdua.'),
+  a('Kamu diam saja dari tadi. Biasanya kamu sudah mengomentari supku.', 'worried'),
+  g('Supnya enak kok. Cuma... aku kepikiran sesuatu.', 'sad'),
+  a('Tentang Pengamat itu?', 'neutral'),
+  g('Dia bilang aku kunci. Aku bahkan belum bisa menebas satu hal pun dengan benar.', 'sad'),
+  a('Kamu menemukan jalan pulang dari kota ke rumah ini tanpa peta. Itu juga bukan hal kecil.', 'smile'),
+  g('Itu karena kamu yang menemukanku.', 'smile'),
+  n('Shiro melompat ke pangkuan Gyro dan mendengkur keras, seakan menolak membiarkan malam itu menjadi terlalu muram.'), sfx('meow'),
+  a('Apa pun yang terjadi, aku ikut. Titik.', 'angry'),
+  g('Aku belum bilang aku akan pergi.', 'surprised'),
+  a('Wajahmu sudah bilang dari tadi.', 'smile'),
   chap('BAB 10', 'Perjalanan ke Valmoor', 'Perintah Ketua Guild'),
   ...sc('guild', 'day', 'village'),
   show('gyro', 'neutral', 'left'), show('ara', 'neutral', 'right'), show('selene', 'neutral', 'center'),
@@ -1404,6 +1443,45 @@ fade('black', 1400), wait(300),
   n('Di kejauhan, menara-menara putih Valmoor menyembul dari balik kabut pagi.'),
 
   /* ---------------- BAB 11 ---------------- */
+  ...sc('village', 'day', 'travel'),
+  show('gyro', 'neutral', 'left'), show('selene', 'neutral', 'right'),
+  n('Di hari ketiga perjalanan, mereka singgah di sebuah desa kecil untuk membeli perbekalan. Selene berjalan di depan, tanpa menoleh.'),
+  g('Selene, boleh aku tanya sesuatu?', 'neutral'),
+  sl('Selama bukan tentang masa laluku.', 'neutral'),
+  g('Kalau begitu aku tanya tentang pedangmu. Kenapa kamu memegangnya begitu... hati-hati?', 'smile'),
+  sl('Karena pedang ini bukan milikku. Ini milik seseorang yang masih harus kuselesaikan janjinya.', 'neutral'),
+  n('Gyro tidak bertanya lagi. Ia hanya berjalan di sampingnya, dan untuk pertama kalinya Selene tidak mempercepat langkah.'),
+  /* ---- PERTEMPURAN: Serigala Bayangan ---- */
+  ...sc('forest', 'night', 'battle'),
+  show('gyro', 'neutral', 'left'), show('selene', 'neutral', 'center'), show('ara', 'worried', 'right'),
+  n('Hujan deras memaksa mereka melewati hutan tua. Bau tanah basah bercampur sesuatu yang lain. Sesuatu yang busuk dan dingin.'), sfx('wind'),
+  sl('Berhenti. Ada yang mengikuti kita.', 'neutral'),
+  show('wolf', 'neutral', 'center'), sfx('howl'), shake(),
+  np('Serigala Bayangan', 'GRRRRR...'),
+  a('Itu Bayangan! Jumlahnya banyak!', 'surprised'),
+  g('Aku... aku belum pernah melawan apa pun yang bernapas.', 'sad'),
+  sl('Kalau begitu hari ini hari pertamamu. Pegang pedangmu.', 'neutral'),
+  n('Serigala itu melompat. Gyro membeku. Taring hitam melesat ke tenggorokannya.'), sfx('roar'), shake(),
+  sfx('shield'), a('GYRO, AWAS!', 'angry'),
+  n('Perisai ungu Ara muncul sepersekian detik sebelum taring itu menggigit. Retak, tetapi bertahan.'),
+  ...hit(),
+  n('Selene menebas dari samping. Serigala itu mengaung dan mundur, namun dua ekor lain keluar dari balik pohon.'), sfx('howl'),
+  sl('Gyro! Jangan menutup mata! Lihat gerakannya!', 'surprised'),
+  g('Kiri... ia selalu melompat dari kiri!', 'surprised'),
+  ch(['Tebas ke kiri saat ia melompat', 'f1a'], ['Mundur dan lindungi Ara', 'f1b']),
+  label('f1a'),
+  ...hit(), flash(),
+  n('Pedang Gyro menyentuh sesuatu. Serigala itu meledak menjadi asap ungu. Tangan Gyro bergetar hebat.'), sfx('win'),
+  go('f1end'),
+  label('f1b'),
+  sfx('clash'), shake(),
+  n('Gyro menarik Ara ke belakang tubuhnya. Cakar menggores lengannya, sakit dan panas. Tetapi Ara selamat, dan Selene menuntaskan sisanya.'), sfx('hit'),
+  label('f1end'),
+  hide('wolf'),
+  a('Gyro! Lenganmu berdarah!', 'worried'), sfx('heal'),
+  g('Cuma goresan. Tapi... aku takut sekali tadi.', 'sad'),
+  sl('Takut itu wajar. Yang tidak wajar adalah lari. Kamu tidak lari.', 'smile'),
+  n('Untuk pertama kalinya Selene tersenyum kepadanya. Gyro menyadari ia baru saja dipercaya.'),
   chap('BAB 11', 'Kronik Gerbang Jiwa', 'Ibu Kota Valmoor'),
   ...sc('capital', 'day', 'village'),
   show('gyro', 'surprised', 'left'), show('ara', 'happy', 'right'),
@@ -1429,6 +1507,14 @@ fade('black', 1400), wait(300),
   n('Ara terpaku. Nenek itu menyerahkan sebuah buku catatan kecil yang sudah lusuh.'),
 
   /* ---------------- BAB 12 ---------------- */
+  ...sc('capital', 'day', 'wonder'),
+  show('ara', 'surprised', 'left'), show('gyro', 'surprised', 'right'), show('shiro', 'happy', 'center'),
+  n('Valmoor jauh lebih besar dari bayangan Ara. Menara putih, jembatan batu, dan pasar yang riuh membuat gadis itu berputar-putar seperti anak kecil.'),
+  a('Gyro, lihat! Ada kue berbentuk naga! Dan itu pedang yang bisa bernyanyi!', 'happy'),
+  g('Ara, kita datang untuk menyelidiki gerbang, bukan wisata.', 'smile'),
+  a('Sepuluh menit saja. Please?', 'happy'),
+  n('Sepuluh menit berubah menjadi dua jam. Tetapi Gyro tidak memprotes. Ia sudah lama tidak melihat Ara tertawa selepas itu.'),
+  sh('Nyaa!', 'happy'), sfx('meow'),
   chap('BAB 12', 'Surat dari Ayah', 'Penginapan Valmoor'),
   ...sc('bedroom', 'night', 'sad'),
   show('gyro', 'neutral', 'left'), show('ara', 'sad', 'right'),
@@ -1460,6 +1546,29 @@ fade('black', 1400), wait(300),
   th('Entah aku bisa menepati janji itu atau tidak.', 'sad'),
 
   /* ---------------- BAB 13 ---------------- */
+  ...sc('library', 'night', 'mystery'),
+  show('gyro', 'worried', 'left'), show('selene', 'neutral', 'right'),
+  n('Penjaga arsip hanya mengizinkan mereka membaca sampai tengah malam. Debu menari di bawah cahaya lilin.'),
+  g('Di sini disebut ada penjaga pertama. Tapi namanya dihapus dari semua halaman.', 'worried'),
+  sl('Seseorang tidak ingin kita menemukannya. Atau seseorang ingin dunia melupakannya.', 'neutral'),
+  g('Kedengarannya terlalu kesepian.', 'sad'),
+  sl('Kesepian bukan hal yang asing bagi orang-orang seperti kita.', 'neutral'),
+  /* ---- KONFLIK: pertengkaran di penginapan ---- */
+  ...sc('capital', 'night', 'sad'),
+  show('gyro', 'sad', 'left'), show('selene', 'angry', 'right'),
+  n('Surat ayah Selene membuat semuanya tegang. Di lorong penginapan, ketegangan itu akhirnya meledak.'),
+  sl('Kamu menyembunyikan sesuatu sejak Pengamat itu muncul. Tanda di tanganmu. Mimpimu. Katakan semuanya.', 'angry'),
+  g('Aku nggak mau kalian khawatir.', 'sad'),
+  sl('Itu bukan pilihanmu. Aku sudah kehilangan Lian karena ia menyimpan semuanya sendiri.', 'angry'),
+  n('Keheningan jatuh. Gyro mengepalkan tangan.'),
+  g('Kalau aku cerita, kalian akan menahanku. Kalian akan memilih keselamatanku daripada dunia ini.', 'sad'),
+  show('ara', 'sad', 'center'),
+  a('Kami memang akan memilihmu. Itu bukan kesalahan, Gyro.', 'sad'),
+  g('Tapi itu akan membuat orang lain mati.', 'sad'),
+  sl('...Aku bertarung bukan karena dunia. Aku bertarung karena kalian.', 'sad'),
+  n('Selene membuang muka, bahunya bergetar. Untuk pertama kalinya ia membiarkan seseorang melihat air matanya.'),
+  g('Maaf. Aku egois. Aku akan cerita semuanya. Mulai dari malam aku tiba di dunia ini.', 'sad'),
+  n('Malam itu mereka berbicara sampai fajar. Tidak ada yang tidur, tetapi tidak ada lagi yang menyimpan rahasia.'), sfx('chime'),
   chap('BAB 13', 'Api Unggun di Kaki Gunung', 'Menuju Gerbang'),
   ...sc('camp', 'night', 'emotional'),
   show('gyro', 'neutral', 'left'), show('selene', 'neutral', 'right'),
@@ -1488,6 +1597,15 @@ fade('black', 1400), wait(300),
   n('Dari balik selimutnya, Ara pura-pura tidur dengan senyum yang tidak bisa disembunyikan.'),
 
   /* ---------------- BAB 14 ---------------- */
+  ...sc('camp', 'night', 'cottage'),
+  show('gyro', 'smile', 'left'), show('ara', 'happy', 'center'), show('selene', 'neutral', 'right'),
+  n('Malam sebelum mendaki, Ara memaksa semua orang makan sup buatannya sendiri. Katanya demi semangat tim.'),
+  g('Ini... sedikit asin.', 'smile'),
+  a('Sedikit?!', 'angry'),
+  sl('Ini sangat asin.', 'neutral'),
+  a('Selene! Kamu juga?!', 'angry'),
+  n('Tetapi Selene menghabiskan semangkuknya, dan diam-diam meminta tambah. Tidak ada yang berkomentar.'),
+  a('Hehe. Tuh, kan, enak.', 'happy'),
   chap('BAB 14', 'Gua Cermin', 'Kaki Gunung Hallow'),
   ...sc('cave', 'night', 'mystery'),
   show('gyro', 'surprised', 'left'), show('ara', 'surprised', 'center'), show('selene', 'neutral', 'right'),
@@ -1519,6 +1637,36 @@ fade('black', 1400), wait(300),
   g('Kita... terhubung?', 'surprised'),
 
   /* ---------------- BAB 15 ---------------- */
+  ...sc('cave', 'night', 'mystery'),
+  show('gyro', 'worried', 'center'),
+  n('Cermin-cermin di dinding gua memantulkan versi lain dari dirinya. Seorang Gyro yang berdiri sendirian di tengah keramaian.'),
+  th('Itu aku di dunia lama. Tidak ada yang menoleh, tidak ada yang bertanya.', 'sad'),
+  th('Dan itu aku di dunia ini. Menggenggam tangan orang-orang yang mau menunggu.', 'smile'),
+  n('Pantulan itu perlahan memudar, meninggalkan kehangatan aneh di dada Gyro.'), sfx('chime'),
+  /* ---- PERTEMPURAN: Golem Batu ---- */
+  ...sc('cave', 'night', 'battle'),
+  show('gyro', 'neutral', 'left'), show('ara', 'neutral', 'center'), show('selene', 'neutral', 'right'),
+  n('Di mulut lorong mendaki, tanah bergetar. Sebongkah gunung bangkit dan membuka sepasang mata biru.'), sfx('rumble'), shake(),
+  show('golem', 'neutral', 'center'),
+  np('Golem Batu', 'GERBANG... TERTUTUP. PENYUSUP... DIHANCURKAN.'),
+  sl('Pedangku tidak akan menembus batu itu.', 'surprised'),
+  a('Sihirku bisa menahannya, tapi cuma sebentar!', 'worried'),
+  n('Kepalan batu menghantam tanah. Retakan menjalar dan melempar mereka ke segala arah.'), sfx('hit'), shake(),
+  g('Lingkaran di dadanya. Setiap kali ia menyerang, cahayanya meredup. Itu titik lemahnya!', 'surprised'),
+  ch(['Serang inti saat ia menyerang', 'f2a'], ['Minta Ara menahan dan Selene memancing', 'f2b']),
+  label('f2a'),
+  sfx('rumble'), shake(),
+  n('Gyro berlari melewati bawah lengan raksasa itu. Satu hentakan, satu tebasan.'), ...hit(), flash(),
+  go('f2end'),
+  label('f2b'),
+  sfx('shield'), a('Sekarang, Selene!', 'angry'),
+  sfx('magic'), n('Perisai Ara menahan tinju itu. Selene meluncur dari sisi lain dan menancapkan pedangnya ke inti cahaya.'), ...hit(), flash(),
+  label('f2end'),
+  n('Inti biru itu retak. Golem itu berlutut dan hancur menjadi debu bercahaya.'), sfx('crack'), sfx('win'),
+  hide('golem'),
+  g('Kita... berhasil.', 'smile'),
+  a('Kita bertiga. Kita selalu bertiga.', 'happy'),
+  sl('Jangan sombong. Masih ada yang lebih besar di atas sana.', 'neutral'),
   chap('BAB 15', 'Jiwa yang Pertama', 'Puncak Gunung Hallow'),
   ...sc('gate', 'night', 'mystery'),
   show('gyro', 'neutral', 'left'), show('ara', 'neutral', 'center'), show('selene', 'neutral', 'right'),
@@ -1546,6 +1694,12 @@ fade('black', 1400), wait(300),
   ob('Aku memberimu satu malam. Besok, di gerbang, kita selesaikan.'),
 
   /* ---------------- BAB 16 ---------------- */
+  ...sc('ruins', 'night', 'sad'),
+  show('gyro', 'neutral', 'left'), show('selene', 'sad', 'right'),
+  n('Di puncak, mereka menemukan makam tak bernama berhiaskan liontin yang mirip milik Lian.'),
+  sl('Dulu aku mengira aku bertarung agar Lian bisa pulang. Ternyata aku bertarung agar aku tidak perlu merasa sendiri.', 'sad'),
+  g('Kamu tidak sendirian, Selene.', 'smile'),
+  sl('...Aku tahu. Itu yang paling menakutkan.', 'sad'),
   chap('BAB 16', 'Malam Sebelum Gerbang', 'Pendakian terakhir'),
   ...sc('camp', 'night', 'sad'),
   show('gyro', 'sad', 'left'), show('ara', 'worried', 'right'), show('selene', 'neutral', 'center'),
@@ -1575,6 +1729,25 @@ fade('black', 1400), wait(300),
   n('Di atas mereka, retakan di Gerbang Jiwa berkedip pelan, seperti jantung yang hampir berhenti.'),
 
   /* ---------------- BAB 17 ---------------- */
+  ...sc('camp', 'night', 'hope'),
+  show('gyro', 'smile', 'left'), show('ara', 'smile', 'center'), show('selene', 'neutral', 'right'),
+  n('Malam terakhir sebelum Gerbang. Api unggun berderak lembut dan bintang-bintang terasa lebih dekat.'),
+  a('Kalau semua ini selesai, aku mau membuka kedai sup. Namanya Kedai Gyro.', 'happy'),
+  g('Kenapa namaku?', 'surprised'),
+  a('Karena kamu yang mencuci piringnya.', 'happy'),
+  sl('Aku akan jadi pelanggan tetap, selama supnya tidak seasin tadi.', 'smile'),
+  n('Mereka tertawa, seolah besok hanyalah hari biasa. Di dalam dada masing-masing, ketakutan yang sama diam-diam dibagi bersama.'),
+  /* ---- KONFLIK: Ara terluka ---- */
+  ...sc('camp', 'night', 'sad'),
+  show('gyro', 'sad', 'left'), show('ara', 'sad', 'center'), show('selene', 'worried', 'right'),
+  n('Pendakian terakhir memakan harga. Ara memaksakan sihir perisai terlalu lama dan jatuh pingsan di tengah jalan.'), sfx('thud'),
+  g('Ara! Ara, buka matamu!', 'surprised'), sfx('heartbeat'),
+  sl('Napasnya lemah. Sihirnya menguras tenaga hidupnya.', 'sad'),
+  g('Ini salahku. Kalau aku tidak membawa kalian...', 'sad'),
+  a('Jangan... bicara begitu...', 'sad'),
+  a('Aku yang memilih ikut. Aku mau ada di sisimu, sampai akhir.', 'smile'),
+  n('Gyro menggenggam tangan Ara. Tanda tiga garis berpendar lembut, dan napas Ara perlahan teratur.'), sfx('heal'),
+  th('Aku tidak akan membiarkan siapa pun mengambil mereka dariku. Apa pun harganya.', 'neutral'),
   chap('BAB 17', 'Gerbang Jiwa', 'Fajar terakhir'),
   ...sc('gate', 'night', 'battle'),
   show('gyro', 'neutral', 'left'), show('ara', 'neutral', 'center'), show('selene', 'neutral', 'right'),
@@ -1634,6 +1807,13 @@ fade('black', 1400), wait(300),
   a('...Gyro?', 'sad'),
   n('Tidak ada jawaban. Hanya angin dan tangisan Ara yang pecah tak tertahan. Selene memeluknya, menangis dalam diam untuk pertama kalinya sejak kecil.'),
 
+  ...sc('gate', 'night', 'mystery'),
+  show('gyro', 'neutral', 'left'), show('ara', 'worried', 'center'), show('selene', 'neutral', 'right'),
+  n('Sebelum menghadapi Ren, Gyro meminta waktu sejenak. Ia mengeluarkan tiga lentera kecil dari tas dan membagikannya.'),
+  g('Tulis sesuatu. Apa pun. Kita akan membacanya kalau ini sudah selesai.', 'smile'),
+  a('Kamu bicara seolah kita tidak akan selesai bersama.', 'worried'),
+  g('Aku hanya ingin punya sesuatu yang bisa kita tertawakan nanti.', 'smile'),
+  n('Mereka menulis dalam diam, lalu menyimpan lentera itu di dalam jubah, dekat jantung masing-masing.'), sfx('chime'),
   /* ---------------- BAB 18b: RUANG DI ANTARA ---------------- */
   chap('BAB 18½', 'Ruang di Antara', 'Di dalam Gerbang'),
   ...sc('limbo', 'night', 'limbo'),
@@ -1778,7 +1958,7 @@ const el = {
   flash: $('#flash'), dlg: $('#dlg'), name: $('#nameplate'), text: $('#text'), next: $('#next'), choices: $('#choices'), black: $('#black'),
   cg: $('#cg'), card: $('#card'), toast: $('#toast'), tag: $('#chapterTag'), bSkip: $('#bSkip'), bAuto: $('#bAuto')
 };
-const NAME2ID = { Gyro: 'gyro', Ara: 'ara', Shiro: 'shiro', Selene: 'selene', 'Sang Pengamat': 'observer', Wisp: 'wisp' };
+const NAME2ID = { Gyro: 'gyro', Ara: 'ara', Shiro: 'shiro', Selene: 'selene', 'Sang Pengamat': 'observer', Wisp: 'wisp', 'Serigala Bayangan': 'wolf', 'Golem Batu': 'golem' };
 const E = {
   active: false, idx: 0, mode: 'none', typing: false, tt: null, lineTimer: null, skip: false, auto: false, hist: [], snap: null, chapter: '',
   state: { bg: null, tone: 'day', bgm: null, chars: {} }, timers: [], session: 0
