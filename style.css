@@ -178,3 +178,14 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
   .cbtn{padding:.4em .7em;letter-spacing:.06em}
 }
 @media (prefers-reduced-motion:reduce){.char .spr-wrap{animation:none}.drift,.drift2{animation:none}}
+
+/* ---- CG ---- */
+#cg{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;overflow:hidden;transition:opacity 1.1s ease;background:#05071a}
+#cg.on{opacity:1}
+#cg .cgb{position:absolute;inset:-4%;animation:kb 18s ease-in-out infinite alternate}
+#cg .cgb svg,#cg .cgb img{width:100%;height:100%;object-fit:cover;display:block}
+#cg .cgc{position:absolute;aspect-ratio:1/2;translate:-50% 0;animation:bob 6s ease-in-out infinite}
+#cg .cgc svg,#cg .cgc img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+#cg .cgt{position:absolute;inset:0;mix-blend-mode:multiply}
+#cg .cgg{position:absolute;left:50%;top:60%;width:min(60vw,60vh);transform:translate(-50%,-50%);animation:glowp 2.4s ease-in-out infinite;filter:drop-shadow(0 0 18px #7fd0ff)}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translateX(-1.5%)}}

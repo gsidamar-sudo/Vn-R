@@ -26,14 +26,16 @@ const saveCfg = () => LS.set('asc_cfg', cfg);
 /* ============================ ASSET PROBE ========================= */
 /* Letakkan PNG transparan di assets/characters/<karakter>_<ekspresi>.png
    dan background di assets/backgrounds/<id>.png|jpg|webp — otomatis dipakai. */
-const BG_IDS = ['title', 'rain', 'meadow', 'cottage', 'bedroom', 'village', 'forest', 'porch', 'ruins', 'guild', 'bakery', 'festival', 'dream'];
+const BG_IDS = ['title', 'rain', 'meadow', 'cottage', 'bedroom', 'village', 'forest', 'porch', 'ruins', 'guild', 'bakery', 'festival', 'dream', 'rift', 'capital', 'library', 'camp', 'cave', 'gate', 'limbo', 'dawn'];
 const EXPRS = ['neutral', 'smile', 'happy', 'sad', 'surprised', 'worried', 'angry'];
 const CHAR_EXPR = {
   gyro: ['neutral', 'sad', 'surprised', 'smile'],
   ara: ['happy', 'smile', 'surprised', 'worried', 'angry', 'neutral'],
   shiro: ['neutral', 'happy', 'surprised'],
   selene: ['neutral', 'surprised', 'smile'],
-  observer: ['neutral']
+  observer: ['neutral'],
+  shade: ['neutral'],
+  wisp: ['neutral']
 };
 const FILES = { bg: {}, ch: {}, music: new Set() };
 function probeImg(url) {
@@ -53,7 +55,7 @@ async function probeAll() {
   Object.keys(CHAR_EXPR).forEach(who => EXPRS.forEach(ex => jobs.push((async () => {
     const u = await probeImg(`assets/characters/${who}_${ex}.png`); if (u) FILES.ch[`${who}_${ex}`] = u;
   })())));
-  ['menu', 'emotional', 'rain', 'cottage', 'village', 'funny', 'wonder'].forEach(id => jobs.push((async () => {
+  ['menu', 'emotional', 'rain', 'cottage', 'village', 'funny', 'wonder', 'mystery', 'battle', 'travel', 'sad', 'hope'].forEach(id => jobs.push((async () => {
     try { const r = await fetch(`assets/music/${id}.mp3`, { method: 'HEAD' }); if (r.ok) FILES.music.add(id); } catch (e) {}
   })()));
   await Promise.all(jobs);
@@ -225,7 +227,7 @@ ${faceSVG({ cx: 200, ey: 232, sep: 32, my: 268, gid: u + 'i', expr, brow: '#8a93
 <path d="M138 200 C124 270 130 340 146 400 C158 340 158 270 152 212Z M262 200 C276 270 270 340 254 400 C242 340 242 270 248 212Z" fill="url(#${u}h)" stroke="#a8b2d2" stroke-width="1.5"/>
 </svg>`;
 }
-const SPR = { gyro: gyroSVG, ara: araSVG, shiro: shiroSVG, selene: seleneSVG, observer: observerSVG };
+const SPR = { wisp: wispSVG, gyro: gyroSVG, ara: araSVG, shiro: shiroSVG, selene: seleneSVG, observer: observerSVG, shade: shadeSVG };
 function spriteHTML(who, expr) {
   const key = `${who}_${expr}`;
   if (FILES.ch[key]) return { html: `<img src="${FILES.ch[key]}" alt="">`, custom: true };
@@ -480,13 +482,92 @@ function observerSVG() {
 <circle cx="120" cy="560" r="14" fill="#e8dcd0"/><circle cx="280" cy="560" r="14" fill="#e8dcd0"/>
 </svg>`;
 }
-const BG_ART = { ruins: bgRuins, bakery: bgBakery, guild: bgGuild, festival: bgFestival, dream: bgDream, title: bgTitle, rain: bgRain, meadow: bgMeadow, cottage: bgCottage, bedroom: bgBedroom, village: bgVillage, forest: () => bgForest(false), porch: () => bgForest(true) };
+
+function bgRift() {
+  return bgVillage().replace('</svg>', `<rect width="1280" height="720" fill="#2a0a45" opacity=".55"/><ellipse cx="640" cy="260" rx="190" ry="270" fill="#ff7acb" opacity=".13" class="glowp"/><path d="M640 0 L600 120 L670 190 L610 300 L690 380 L640 470" stroke="#ff7acb" stroke-width="10" fill="none" class="glowp"/><path d="M640 0 L600 120 L670 190 L610 300 L690 380 L640 470" stroke="#fff" stroke-width="3" fill="none"/><path d="M670 190 L790 240 L850 330 M610 300 L500 330 L430 420 M600 120 L480 100" stroke="#ff7acb" stroke-width="5" fill="none" class="glowp"/></svg>`);
+}
+function bgCapital() {
+  const u = 'y' + (UID++), R = rng(51);
+  let s = SV() + `<defs>${lg(u + 's', [[0, '#5aa8f0'], [1, '#fde7c8']])}</defs><rect width="1280" height="720" fill="url(#${u}s)"/>`;
+  s += `<path d="M0 420 L200 330 L420 400 L640 300 L860 400 L1080 330 L1280 410 L1280 520 L0 520Z" fill="#9fbfe4" opacity=".6"/>`;
+  s += `<g fill="#c4cdee" stroke="#8a96c8" stroke-width="3"><rect x="520" y="130" width="240" height="330"/><rect x="470" y="210" width="62" height="250"/><rect x="748" y="210" width="62" height="250"/></g><g fill="#5a6ab8"><path d="M514 130 L640 30 L766 130Z M462 210 L501 135 L540 210Z M740 210 L779 135 L818 210Z"/></g><rect x="610" y="330" width="60" height="130" rx="30" fill="#3a3a78"/>`;
+  const W = ['#ecd9b2', '#e0cca6', '#f0dcb4'], Rf = ['#b8483a', '#3f6a9e', '#c0553f', '#4f7bb0'];
+  for (let i = 0; i < 9; i++) if (i < 3 || i > 5) s += house(i * 150 - 20, 520, 130, 100 + R() * 40, W[i % 3], Rf[i % 4], u, R);
+  s += `<path d="M560 720 L720 720 L680 520 L600 520Z" fill="#bfb09a"/><rect y="560" width="1280" height="160" fill="#a89880" opacity=".0"/>`;
+  s += `<path d="M0 560 L1280 560 L1280 720 L0 720Z" fill="#b9a98f"/>`;
+  for (let i = 0; i < 70; i++) s += `<ellipse cx="${f1(R() * 1280)}" cy="${f1(570 + R() * 140)}" rx="${f1(20 + R() * 20)}" ry="6" fill="#cdbfa6" stroke="#8a7a62" stroke-width="1"/>`;
+  [[200, '#e0524d'], [1000, '#3f6aa8']].forEach(([x, c]) => { s += `<rect x="${x}" y="440" width="6" height="140" fill="#6b4526"/><path d="M${x + 6} 446 h60 v90 l-30 -20 l-30 20z" fill="${c}"/>`; });
+  return s + '</svg>';
+}
+function bgLibrary() {
+  const u = 'b' + (UID++), R = rng(61);
+  let s = SV() + `<defs>${lg(u + 'w', [[0, '#2a1a14'], [1, '#120a08']])}${rg(u + 'l', [[0, '#ffd88a', .7], [1, '#ffd88a', 0]])}</defs><rect width="1280" height="720" fill="url(#${u}w)"/>`;
+  for (let x = 0; x < 1280; x += 320) {
+    s += `<rect x="${x + 20}" y="40" width="280" height="560" fill="#3a2418" stroke="#1b0f09" stroke-width="6"/>`;
+    for (let r = 0; r < 6; r++) {
+      const y0 = 48 + r * 93; s += `<rect x="${x + 20}" y="${y0 + 85}" width="280" height="8" fill="#5a3a24"/>`;
+      let bx = x + 30; while (bx < x + 285) { const w = 10 + R() * 14, h = 50 + R() * 30; s += `<rect x="${f1(bx)}" y="${f1(y0 + 85 - h)}" width="${f1(w)}" height="${f1(h)}" fill="${['#8a3a3a', '#3a5a8a', '#4a7a4a', '#a8823a', '#6a4a8a'][R() * 5 | 0]}"/>`; bx += w + 1; }
+    }
+  }
+  s += `<rect y="600" width="1280" height="120" fill="#2a170c"/><rect x="430" y="540" width="420" height="30" rx="6" fill="#6b4020"/><rect x="450" y="570" width="24" height="80" fill="#4a2a14"/><rect x="806" y="570" width="24" height="80" fill="#4a2a14"/>`;
+  s += `<path d="M560 540 L640 520 L720 540 L640 560Z" fill="#f4ecd8"/><circle cx="640" cy="500" r="120" fill="url(#${u}l)" class="glowp"/>`;
+  [[170, 590], [1110, 590]].forEach(([x, y]) => { s += `<rect x="${x}" y="${y}" width="10" height="40" fill="#e8dcc4"/><path d="M${x + 5} ${y} q-8 -18 0 -30 q8 12 0 30z" fill="#ffc94a" class="glowp"/><circle cx="${x + 5}" cy="${y - 14}" r="70" fill="url(#${u}l)" class="glowp"/>`; });
+  return s + '</svg>';
+}
+function bgCamp() {
+  return bgForest(false).replace('</svg>', `<rect width="1280" height="720" fill="#050a28" opacity=".62"/><ellipse cx="640" cy="610" rx="260" ry="70" fill="#ffb04a" opacity=".28" class="glowp"/><rect x="560" y="640" width="160" height="14" rx="6" fill="#4b2d17" transform="rotate(-6 640 647)"/><rect x="560" y="640" width="160" height="14" rx="6" fill="#5a3a20" transform="rotate(6 640 647)"/><path d="M590 640 L640 540 L690 640Z" fill="#ff8a1a" class="glowp"/><path d="M612 640 L640 580 L668 640Z" fill="#ffd25a"/></svg>`);
+}
+function bgCave() {
+  const u = 'e' + (UID++), R = rng(71);
+  let s = SV() + `<defs>${lg(u + 's', [[0, '#0a0f2a'], [1, '#1a2a50']])}</defs><rect width="1280" height="720" fill="url(#${u}s)"/>`;
+  for (let i = 0; i < 16; i++) { const x = R() * 1280, w = 20 + R() * 40; s += `<path d="M${f1(x)} 0 L${f1(x + w)} 0 L${f1(x + w / 2)} ${f1(80 + R() * 160)}Z" fill="#1d2c5a"/>`; }
+  s += `<path d="M0 600 C300 560 900 560 1280 600 L1280 720 L0 720Z" fill="#14204a"/>`;
+  const C = ['#7fd0ff', '#c79bff', '#ff8fc8', '#8fffe0'];
+  for (let i = 0; i < 22; i++) { const x = R() * 1280, y = 480 + R() * 200, h = 50 + R() * 130, w = 18 + R() * 26, c = C[R() * 4 | 0]; s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(w * 3)}" ry="${f1(h * .5)}" fill="${c}" opacity=".12" class="${i % 3 ? '' : 'glowp'}"/><path d="M${f1(x - w)} ${f1(y)} L${f1(x - w * .4)} ${f1(y - h)} L${f1(x + w * .4)} ${f1(y - h * .9)} L${f1(x + w)} ${f1(y)}Z" fill="${c}" opacity=".82" stroke="#fff" stroke-width="1.5"/>`; }
+  return s + '</svg>';
+}
+function bgGate() {
+  const u = 'a' + (UID++), R = rng(81);
+  let s = SV() + `<defs>${lg(u + 's', [[0, '#080426'], [.6, '#3a1a6a'], [1, '#c8509a']])}${rg(u + 'p', [[0, '#fff', 1], [.4, '#9fd8ff', .7], [1, '#7a5aff', 0]])}</defs><rect width="1280" height="720" fill="url(#${u}s)"/>`;
+  for (let i = 0; i < 80; i++) s += `<circle cx="${f1(R() * 1280)}" cy="${f1(R() * 500)}" r="${f1(.6 + R() * 1.4)}" fill="#fff" opacity=".7"/>`;
+  s += `<circle cx="640" cy="300" r="230" fill="url(#${u}p)" class="glowp"/><circle cx="640" cy="300" r="190" fill="none" stroke="#fff" stroke-width="22"/><circle cx="640" cy="300" r="190" fill="none" stroke="#9fd8ff" stroke-width="40" opacity=".45" class="glowp"/>`;
+  s += `<path d="M640 110 L610 200 L660 260 M830 300 L740 320 L700 370 M450 300 L540 280 L580 330" stroke="#ff7acb" stroke-width="6" fill="none" class="glowp"/>`;
+  [[150, 180, 90], [1120, 220, 70], [260, 420, 60], [1020, 440, 80]].forEach(([x, y, w]) => { s += `<path d="M${x - w} ${y} Q${x} ${y + w} ${x + w} ${y}Z" fill="#2a2058"/><ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .2}" fill="#4a3a90"/>`; });
+  s += `<path d="M300 720 L400 600 L880 600 L980 720Z" fill="#3a2a78"/><rect x="400" y="590" width="480" height="14" fill="#6a5ac8"/>`;
+  for (let i = 0; i < 6; i++) s += `<rect x="${330 + i * 6}" y="${700 - i * 18}" width="${620 - i * 12}" height="3" fill="#8a7ae8" opacity=".6"/>`;
+  return s + '</svg>';
+}
+function shadeSVG() {
+  const u = 'h' + (UID++);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800"><defs><radialGradient id="${u}"><stop offset="0" stop-color="#3a1a5a"/><stop offset="1" stop-color="#0a0414"/></radialGradient></defs><path d="M200 120 C110 120 90 260 110 380 C60 470 70 700 120 790 L280 790 C330 700 340 470 290 380 C310 260 290 120 200 120Z" fill="url(#${u})" opacity=".95"/><path d="M100 430 L40 530 M300 430 L360 530" stroke="#2a1040" stroke-width="22" stroke-linecap="round"/><ellipse cx="165" cy="250" rx="16" ry="9" fill="#ff5a9a" class="glowp"/><ellipse cx="235" cy="250" rx="16" ry="9" fill="#ff5a9a" class="glowp"/><path d="M160 310 Q200 340 240 310" stroke="#ff5a9a" stroke-width="5" fill="none"/></svg>`;
+}
+
+function bgLimbo() {
+  const u = 'x' + (UID++), R = rng(91);
+  let s = SV() + `<defs>${lg(u + 's', [[0, '#04031a'], [.5, '#1b1450'], [1, '#4a2a8a']])}${rg(u + 'g', [[0, '#fff', .9], [.4, '#9fd8ff', .5], [1, '#9fd8ff', 0]])}</defs><rect width="1280" height="720" fill="url(#${u}s)"/>`;
+  for (let i = 0; i < 120; i++) s += `<circle cx="${f1(R() * 1280)}" cy="${f1(R() * 720)}" r="${f1(.6 + R() * 1.8)}" fill="#fff" opacity="${f1(.3 + R() * .6)}" class="${R() < .35 ? 'glowp' : ''}"/>`;
+  s += `<path d="M0 640 C300 560 520 600 640 500 C760 400 980 440 1280 330" fill="none" stroke="#bfe6ff" stroke-width="26" opacity=".25" class="glowp"/><path d="M0 640 C300 560 520 600 640 500 C760 400 980 440 1280 330" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/>`;
+  for (let i = 0; i < 9; i++) { const x = 100 + i * 135, y = 600 - i * 36 + R() * 30; s += `<circle cx="${x}" cy="${f1(y)}" r="46" fill="url(#${u}g)" class="glowp"/><ellipse cx="${x}" cy="${f1(y)}" rx="9" ry="13" fill="#fff6dc"/>`; }
+  return s + '</svg>';
+}
+function bgDawn() {
+  return bgMeadow().replace('</svg>', `<rect width="1280" height="720" fill="#ff9ab0" opacity=".2"/><g fill="#5a3a50"><rect x="1010" y="380" width="90" height="70"/><path d="M996 380 L1055 330 L1114 380Z"/></g><rect x="1040" y="410" width="12" height="20" fill="#ffd88a"/></svg>`);
+}
+function wispSVG() {
+  const u = 'w' + (UID++);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800"><defs><radialGradient id="${u}" cx=".5" cy=".4"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9fd8ff"/><stop offset="1" stop-color="#5a3fd0" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="200" cy="520" rx="170" ry="190" fill="url(#${u})" class="glowp"/><path d="M200 330 C120 400 110 560 150 640 Q200 700 250 640 C290 560 280 400 200 330Z" fill="#dff3ff" stroke="#9fd8ff" stroke-width="4" opacity=".92"/>
+<ellipse cx="170" cy="500" rx="13" ry="19" fill="${INK}"/><ellipse cx="230" cy="500" rx="13" ry="19" fill="${INK}"/><circle cx="165" cy="493" r="5" fill="#fff"/><circle cx="225" cy="493" r="5" fill="#fff"/><path d="M184 545 Q200 560 216 545" fill="none" stroke="#a8484f" stroke-width="4" stroke-linecap="round"/><ellipse cx="146" cy="538" rx="14" ry="8" fill="#ff8aa0" opacity=".5"/><ellipse cx="254" cy="538" rx="14" ry="8" fill="#ff8aa0" opacity=".5"/>
+<path d="M200 330 q-10 -40 6 -70 q14 30 -6 70z" fill="#fff6dc" class="glowp"/></svg>`;
+}
+
+const BG_ART = { limbo: bgLimbo, dawn: bgDawn, ruins: bgRuins, bakery: bgBakery, guild: bgGuild, festival: bgFestival, dream: bgDream, rift: bgRift, capital: bgCapital, library: bgLibrary, camp: bgCamp, cave: bgCave, gate: bgGate, title: bgTitle, rain: bgRain, meadow: bgMeadow, cottage: bgCottage, bedroom: bgBedroom, village: bgVillage, forest: () => bgForest(false), porch: () => bgForest(true) };
 function bgHTML(id) {
   if (FILES.bg[id]) return `<img src="${FILES.bg[id]}" alt="">`;
   return (BG_ART[id] || BG_ART.title)();
 }
-const BG_FX = { title: 'sparkle', rain: 'rain', meadow: 'petals', cottage: 'motes', bedroom: 'motes', village: 'petals', forest: 'motes', porch: 'motes', ruins: 'motes', bakery: 'motes', guild: 'motes', festival: 'sparkle', dream: 'motes' };
-const BG_NAMES = { title: 'Twilight Realm', rain: 'Rainy City', meadow: 'Green Meadow', cottage: "Ara's Cottage", bedroom: 'Cottage Bedroom', village: 'Village Lissel', forest: 'Forest', porch: 'Cottage Porch', ruins: 'Ancient Ruins', guild: 'Adventurers Guild', bakery: 'Bakery of Bernard', festival: 'Lantern Festival', dream: 'Fragmen Mimpi' };
+const BG_FX = { title: 'sparkle', rain: 'rain', meadow: 'petals', cottage: 'motes', bedroom: 'motes', village: 'petals', forest: 'motes', porch: 'motes', ruins: 'motes', bakery: 'motes', guild: 'motes', festival: 'sparkle', dream: 'motes', rift: 'motes', capital: 'petals', library: 'motes', camp: 'motes', cave: 'sparkle', gate: 'sparkle', limbo: 'sparkle', dawn: 'petals' };
+const BG_NAMES = { title: 'Twilight Realm', rain: 'Rainy City', meadow: 'Green Meadow', cottage: "Ara's Cottage", bedroom: 'Cottage Bedroom', village: 'Village Lissel', forest: 'Forest', porch: 'Cottage Porch', ruins: 'Ancient Ruins', guild: 'Adventurers Guild', bakery: 'Bakery of Bernard', festival: 'Lantern Festival', dream: 'Fragmen Mimpi', rift: 'Retakan Langit', capital: 'Ibu Kota Valmoor', library: 'Perpustakaan Kuno', camp: 'Api Unggun', cave: 'Gua Cermin', gate: 'Gerbang Jiwa', limbo: 'Ruang di Antara', dawn: 'Fajar Lissel' };
 
 /* ============================== AUDIO ============================= */
 const Snd = (() => {
@@ -509,6 +590,12 @@ const Snd = (() => {
     cottage:   { bpm: 92, key: 55, prog: [[0, 'M'], [5, 'M'], [4, 'm'], [2, 'M']], arp: [0, 2, 1, 2, 3, 2, 1, 2], inst: 'pluck', pad: 0, lead: { inst: 'bell', p: .2, sc: 'maj', o: 24 } },
     village:   { bpm: 84, key: 62, prog: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], arp: [0, 1, 2, 1, 3, 2, 1, 2], inst: 'bell', pad: 1, lead: { inst: 'piano', p: .3, sc: 'maj', o: 12 } },
     mystery:   { bpm: 60, key: 57, prog: [[0, 'm'], [5, 'm'], [3, 'M'], [7, 'M']], arp: [0, 2, 1, 3, 2, 1, 3, 2], inst: 'piano', pad: 1, lead: { inst: 'bell', p: .22, sc: 'min', o: 12 } },
+    battle:    { bpm: 132, key: 57, prog: [[0, 'm'], [8, 'M'], [5, 'm'], [7, 'M']], arp: [0, 2, 1, 3, 0, 2, 3, 1], inst: 'pluck', pad: 0, bassAt: [0, 2, 4, 6], lead: { inst: 'bell', p: .5, sc: 'min', o: 12 } },
+    travel:    { bpm: 104, key: 60, prog: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], arp: [0, 1, 2, 1, 3, 2, 1, 2], inst: 'pluck', pad: 1, lead: { inst: 'bell', p: .32, sc: 'maj', o: 12 } },
+    sad:       { bpm: 50, key: 57, prog: [[0, 'm7'], [5, 'M7'], [3, 'M'], [10, 'M']], arp: [0, null, 1, null, 2, null, 1, null], inst: 'piano', pad: 1, lead: { inst: 'piano', p: .34, sc: 'min', o: 12 } },
+    hope:      { bpm: 74, key: 64, prog: [[0, 'M7'], [7, 'M'], [9, 'm7'], [5, 'M7']], arp: [0, 1, 2, 3, 2, 1, 3, 2], inst: 'piano', pad: 1, lead: { inst: 'bell', p: .36, sc: 'maj', o: 12 } },
+    limbo:     { bpm: 48, key: 52, prog: [[0, 'm7'], [8, 'M7'], [5, 'M7'], [7, 'M']], arp: [0, null, null, 2, null, 1, null, null], inst: 'bell', pad: 1, lead: { inst: 'bell', p: .22, sc: 'min', o: 24 } },
+    finale:    { bpm: 66, key: 60, prog: [[0, 'M7'], [9, 'm7'], [5, 'M7'], [7, 'M'], [0, 'M7'], [4, 'm7'], [5, 'M7'], [7, 'M']], arp: [0, 1, 2, 3, 2, 1, 3, 2], inst: 'piano', pad: 1, lead: { inst: 'bell', p: .4, sc: 'maj', o: 12 } },
     funny:     { bpm: 124, key: 60, prog: [[0, 'M'], [5, 'M'], [7, 'M'], [0, 'M']], arp: [0, null, 2, null, 1, null, 2, 3], inst: 'pizz', pad: 0, bassAt: [0, 4], swing: .18, lead: { inst: 'bell', p: .5, sc: 'maj', o: 12 } }
   };
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -610,6 +697,12 @@ const Snd = (() => {
       case 'step': for (let i = 0; i < 5; i++) noise(.08, 800, 300, .14, 'bandpass', i * .33); break;
       case 'chime': [880, 1109, 1319, 1760].forEach((f, i) => tone(f, null, 1.3, 'sine', .11, i * .12)); break;
       case 'meow': tone(650, 1050, .18, 'triangle', .15); tone(1050, 620, .3, 'triangle', .15, .16); break;
+      case 'crack': noise(.7, 3000, 200, .5); tone(80, 30, .7, 'sawtooth', .3); break;
+      case 'clash': noise(.18, 5000, 2000, .4); tone(1200, 500, .2, 'square', .12); break;
+      case 'roar': tone(120, 60, .9, 'sawtooth', .3); noise(.8, 600, 120, .3); break;
+      case 'heal': [523, 659, 784, 1047].forEach((f, i) => tone(f, null, 1, 'sine', .1, i * .1)); break;
+      case 'heartbeat': tone(70, 40, .18, 'sine', .5); tone(70, 40, .18, 'sine', .4, .28); tone(70, 40, .18, 'sine', .5, 1.1); tone(70, 40, .18, 'sine', .4, 1.38); break;
+      case 'wind': noise(2.4, 300, 1400, .16, 'bandpass'); break;
       case 'splash': noise(.5, 2000, 700, .22); noise(.4, 1500, 600, .16, 'bandpass', .12); break;
     }
   }
@@ -673,7 +766,9 @@ const hide = who => ({ t: 'hide', who });
 const n = (x, ex) => ({ t: 'say', who: null, x, ex });
 const g = (x, e, ex) => ({ t: 'say', who: 'Gyro', x, ex: Object.assign({ gyro: e }, ex) });
 const a = (x, e, ex) => ({ t: 'say', who: 'Ara', x, ex: Object.assign({ ara: e }, ex) });
+const sc = (id, tone, m) => [fade('black', 800), hide('gyro'), hide('ara'), hide('selene'), hide('shiro'), hide('shade'), hide('observer'), bg(id, 10, tone || 'day'), bgm(m), wait(250), fade('clear', 900)];
 const sl = (x, e) => ({ t: 'say', who: 'Selene', x, ex: { selene: e } });
+const sd = (x, ex) => ({ t: 'say', who: 'Selene', x, ex: { selene: ex } });
 const ob = x => ({ t: 'say', who: 'Sang Pengamat', x, ex: { observer: 'neutral' } });
 const np = (w, x) => ({ t: 'say', who: w, x, ex: {} });
 const sh = (x, e) => ({ t: 'say', who: 'Shiro', x, ex: { shiro: e } });
@@ -686,6 +781,7 @@ const ch = (...o) => ({ t: 'choice', o: o.map(([x, j]) => ({ x, j })) });
 const sfx = id => ({ t: 'sfx', id });
 const shake = () => ({ t: 'shake' });
 const flash = () => ({ t: 'flash' });
+const cg = id => ({ t: 'cg', id });
 const wait = ms => ({ t: 'wait', ms });
 
 const STORY = [
@@ -944,7 +1040,9 @@ const STORY = [
   a('Karena kamu sudah menjadi penghuni rumahku!', 'happy'),
   g('Sepertinya aku baru saja membuat keputusan yang buruk.', 'smile'),
   a('Sudah terlambat!', 'happy'),
+  cg('sunset'),
   n('Dan sore itu, untuk pertama kalinya, Gyro tidak merasa perlu terburu-buru menuju hari esok.', { gyro: 'smile' }),
+  cg(null),
   fade('black', 1400), hide('gyro'), hide('ara'), wait(400),
 
   /* ---------------- BAB 3 ---------------- */
@@ -1081,9 +1179,10 @@ const STORY = [
   a('GYRO!', 'angry'),
   hide('ara'),
   n('Setelah Ara meninggalkan kamar, Gyro kembali memandang tangannya.', { gyro: 'neutral' }),
-  flash(), sfx('chime'),
+  flash(), sfx('chime'), cg('mark'),
   n('Di telapak tangannya, terdapat sebuah tanda samar yang sebelumnya tidak pernah ada. Sebuah simbol kecil. Sama persis dengan ukiran pada batu di hutan.', { gyro: 'surprised' }),
   th('...Apa ini?', 'surprised'),
+  cg(null),
   fade('black', 1200), hide('gyro'), bg('ruins', 10, 'night'), bgm('wonder'), wait(300), fade('clear', 1200),
   n('Dan jauh di tempat lain, seseorang membuka matanya.'),
   np('Sosok misterius', 'Jadi, tanda itu sudah muncul. Sepertinya permainan takdir benar-benar telah dimulai.'),
@@ -1136,6 +1235,7 @@ const STORY = [
   a('Apa saja. Yang jujur.', 'smile'),
   n('Gyro menatap kertas kosong di tangannya. Wajah-wajah dari dunia lamanya melintas sesaat, lalu memudar.', { gyro: 'sad' }),
   th('Kesempatan kedua... aku ingin benar-benar menggunakannya dengan baik kali ini.', 'sad'),
+  cg('lantern'),
   n('Lentera mereka naik perlahan bersama ratusan lentera lain, menyatu dengan bintang di langit.'), sfx('chime'),
   a('Aku menulis... agar aku nggak sendirian lagi.', 'worried'),
   g('...Harapanmu sudah terkabul, kan?', 'smile'),
@@ -1143,6 +1243,7 @@ const STORY = [
   g('Terima kasih sudah menemukanku, Ara.', 'smile'),
   n('Ara terdiam, lalu tersenyum dengan mata berkaca-kaca.', { ara: 'smile' }),
   a('Terima kasih sudah memilih tinggal.', 'happy'),
+  cg(null),
   n('Di kejauhan, Selene berdiri sendirian di bawah pohon, memandangi dua orang itu dalam diam.'),
 
   /* ---------------- BAB 7 ---------------- */
@@ -1199,6 +1300,7 @@ const STORY = [
   show('gyro', 'surprised', 'left'), show('selene', 'surprised', 'right'),
   n('Reruntuhan itu bercahaya biru. Dan di hadapan monumen batu, berdiri sesosok berjubah gelap.'),
   show('observer', 'neutral', 'center'),
+  cg('reveal'),
   ob('Akhirnya kita berhadapan, Hanaki Gyro.'),
   sl('Mundur, Gyro.', 'neutral'),
   n('Selene menghunus pedangnya. Sosok itu tidak bergerak sedikit pun.'),
@@ -1211,25 +1313,472 @@ const STORY = [
   sl('Cukup omong kosongmu!', 'surprised'),
   n('Selene melesat maju. Pedangnya menebas udara kosong. Sosok itu sudah berada di belakangnya, perlahan memudar menjadi cahaya.'), sfx('whoosh'),
   ob('Aku akan menemuimu lagi. Ketika retakan pertama muncul.'),
-  hide('observer'), flash(), shake(),
+  hide('observer'), cg(null), flash(), shake(),
   n('Cahaya biru padam. Hutan kembali sunyi.'),
   g('Selene... apa itu tadi?', 'surprised'),
   sl('Aku tidak tahu. Tapi satu hal pasti.', 'neutral'),
   sl('Kamu tidak akan menghadapinya sendirian.', 'smile'),
   n('Dari kejauhan terdengar suara Ara yang berlari panik memanggil nama mereka. Gyro menatap telapak tangannya, simbol itu kini diam, namun terasa hidup.'),
   th('Memulai dari awal... ternyata bukan sesuatu yang sederhana.', 'sad'),
-  fade('black', 1600),
+fade('black', 1400), wait(300),
+
+  /* ---------------- BAB 9 ---------------- */
+  chap('BAB 9', 'Retakan di Langit', 'Senja di Desa Lissel'),
+  ...sc('village', 'day', 'village'),
+  show('gyro', 'neutral', 'left'), show('ara', 'smile', 'right'),
+  n('Mereka kembali ke desa menjelang senja. Ara ingin membeli roti hangat untuk makan malam, sekaligus menceritakan semuanya pada Liana.'),
+  a('Selene masih di hutan. Katanya dia mau memeriksa reruntuhan sendirian.', 'worried'),
+  g('Dan Sang Pengamat itu... apa maksudnya "retakan pertama"?', 'neutral'),
+  a('Entahlah. Tapi perasaanku nggak enak.', 'worried'),
+  sfx('thunder'), shake(),
+  n('Langit yang tadinya jingga mendadak bergetar. Dari satu titik di atas alun-alun, muncul garis tipis berwarna merah muda, lalu melebar seperti kaca yang pecah.'),
+  ...sc('rift', 'night', 'battle'),
+  show('gyro', 'surprised', 'left'), show('ara', 'surprised', 'right'),
+  sfx('crack'),
+  n('Retakan itu menganga. Dari dalamnya merayap sosok-sosok hitam bermata merah muda: Bayangan.'),
+  show('shade', 'neutral', 'center'), sfx('roar'),
+  np('Penduduk', 'MONSTER! LARI! SEMUANYA LARI!'),
+  n('Penduduk berhamburan. Di depan toko roti, Kakek Bernard berdiri menghadang di depan anak-anak dengan sebatang pengguling adonan.'),
+  np('Kakek Bernard', 'Pergi dari sini, makhluk jelek! Ini roti terakhirku yang akan kalian rusak!'),
+  g('Kakek!', 'surprised'),
+  a('Gyro, aku akan membuat perisai! Bawa anak-anak ke guild!', 'angry'),
+  g('Aku? Tapi aku belum bisa bertarung!', 'surprised'),
+  a('Kamu bisa berlari, kan?! Itu sudah cukup!', 'angry'),
+  n('Gyro menggendong dua anak kecil dan berlari sekuat tenaga melewati jalan berbatu. Bayangan itu mengejar, semakin dekat.'),
+  sfx('step'),
+  n('Satu Bayangan melompat. Gyro terjatuh melindungi anak-anak itu. Cakar hitam terangkat tepat di atas kepalanya.'),
+  th('Tidak... bukan di sini. Bukan lagi!', 'surprised'),
+  flash(), sfx('heal'), shake(),
+  n('Telapak tangannya menyala. Cahaya biru meledak, menghantam Bayangan itu hingga menjadi debu hitam.'),
+  g('Apa... ini?', 'surprised'),
+  sl('Bagus. Jangan berhenti.', 'neutral'),
+  show('selene', 'neutral', 'right'),
+  n('Selene tiba dengan pedang terhunus, menebas tiga Bayangan sekaligus.'), sfx('clash'),
+  sl('Tanda itu bereaksi pada retakan. Arahkan ke langit!', 'angry'),
+  g('Ke langit?!', 'surprised'),
+  sl('Sekarang!', 'angry'),
+  n('Gyro mengangkat tangannya. Cahaya biru melesat ke atas, menyentuh tepi retakan. Perlahan, garis merah muda itu menyempit, lalu tertutup dengan bunyi seperti kaca yang disatukan.'), sfx('chime'),
+  n('Hening. Hanya debu hitam yang berjatuhan seperti salju.'),
+  ...sc('guild', 'night', 'emotional'),
+  show('gyro', 'sad', 'left'), show('ara', 'worried', 'right'), show('selene', 'neutral', 'center'),
+  n('Malam itu guild dipenuhi penduduk yang mengungsi. Tidak ada korban jiwa. Kakek Bernard bahkan bersikeras membagikan roti gratis.'),
+  np('Liana', 'Sejak kapan kamu bisa melakukan itu, Gyro?'),
+  g('Aku sendiri baru tahu hari ini.', 'sad'),
+  a('Gyro, tanganmu gemetar.', 'worried'),
+  g('Aku takut, Ara. Bukan pada monsternya. Tapi pada diriku. Rasanya seperti ada sesuatu yang mengambil sebagian dariku tiap kali cahaya itu keluar.', 'sad'),
+  n('Ara menggenggam tangannya erat. Selene memalingkan wajah, tetapi tidak pergi.'),
+  sl('Itu baru retakan pertama. Akan ada lebih banyak.', 'neutral'),
+
+  /* ---------------- BAB 10 ---------------- */
+  chap('BAB 10', 'Perjalanan ke Valmoor', 'Perintah Ketua Guild'),
+  ...sc('guild', 'day', 'village'),
+  show('gyro', 'neutral', 'left'), show('ara', 'neutral', 'right'), show('selene', 'neutral', 'center'),
+  n('Keesokan paginya, ketua guild, seorang pria tua bertubuh besar bernama Orsen, memanggil mereka bertiga.'),
+  np('Ketua Orsen', 'Tiga retakan muncul semalam di tiga desa. Semuanya tertutup. Dan semuanya terjadi setelah seorang anak laki-laki berperingkat F muncul di daftar guild.'),
+  g('Saya... minta maaf?', 'worried'),
+  np('Ketua Orsen', 'Jangan minta maaf. Aku ingin kamu pergi ke Valmoor. Perpustakaan Kerajaan menyimpan Kronik Gerbang Jiwa. Jika ada jawaban, di sanalah tempatnya.'),
+  sl('Aku ikut. Aku yang menemukan Pengamat itu pertama kali.', 'neutral'),
+  a('Aku juga! Kalian nggak akan menyingkirkanku!', 'angry'),
+  np('Liana', 'Tentu saja. Ini surat jalan kalian. Dan Gyro... selamat. Peringkatmu naik menjadi E.'),
+  g('Cuma satu tingkat?', 'smile'),
+  np('Liana', 'Satu tingkat setelah menyelamatkan desa. Birokrasi, Gyro.'),
+  ...sc('village', 'day', 'travel'),
+  show('gyro', 'smile', 'left'), show('ara', 'happy', 'right'), show('shiro', 'happy', 'center'),
+  n('Penduduk melepas mereka di gerbang desa. Kakek Bernard menyodorkan sekantong roti dan sebuah pesan yang disampaikannya dengan wajah galak.'),
+  np('Kakek Bernard', 'Pulanglah dengan selamat. Kalau tidak, aku tidak akan bikin roti bulat lagi seumur hidupku!'),
+  a('Itu... cara dia bilang sayang.', 'smile'),
+  sh('Nyaa!', 'happy'), sfx('meow'),
+  g('Shiro ikut?', 'surprised'),
+  a('Dia menyelinap ke keranjang. Terlambat untuk memulangkannya.', 'happy'),
+  ...sc('meadow', 'day', 'travel'),
+  show('gyro', 'neutral', 'left'), show('ara', 'happy', 'right'), show('selene', 'neutral', 'center'),
+  n('Perjalanan ke Valmoor memakan waktu empat hari. Hari pertama dihabiskan dengan perdebatan tentang siapa yang harus memasak.'),
+  sl('Aku tidak memasak.', 'neutral'),
+  a('Aku nggak boleh memasak...', 'worried'),
+  g('Jadi aku?', 'surprised'),
+  a('Kamu yang terbaik, Chef Gyro!', 'happy'),
+  n('Hari kedua, Selene mengajari Gyro memegang pedang yang benar. Hari ketiga, Gyro berhasil tidak menjatuhkan pedangnya. Hari keempat, hujan.'),
+  sl('Kamu berkembang.', 'smile'),
+  g('Itu pujian dari Selene?!', 'surprised'),
+  sl('Jangan membuatku menyesal.', 'neutral'),
+  n('Di kejauhan, menara-menara putih Valmoor menyembul dari balik kabut pagi.'),
+
+  /* ---------------- BAB 11 ---------------- */
+  chap('BAB 11', 'Kronik Gerbang Jiwa', 'Ibu Kota Valmoor'),
+  ...sc('capital', 'day', 'village'),
+  show('gyro', 'surprised', 'left'), show('ara', 'happy', 'right'),
+  g('Ini... ibu kota? Ramai sekali.', 'surprised'),
+  a('Aku jarang ke sini. Terakhir waktu aku kecil, bersama Ayah.', 'smile'),
+  n('Mereka menembus pasar yang penuh pedagang dan pesulap jalanan, lalu berhenti di depan sebuah bangunan megah berdinding buku-buku batu.'),
+  ...sc('library', 'night', 'mystery'),
+  show('gyro', 'neutral', 'left'), show('ara', 'neutral', 'right'), show('selene', 'neutral', 'center'),
+  n('Penjaga perpustakaan adalah seorang nenek kecil berkacamata tebal. Ia mengamati Ara sangat lama.'),
+  np('Nenek Pustakawan', 'Mata ungu itu... Kamu putri Kael Karana, bukan?'),
+  a('Nenek... mengenal Ayahku?', 'surprised'),
+  np('Nenek Pustakawan', 'Ayahmu duduk di meja itu sepuluh tahun lalu, mencari hal yang sama dengan kalian. Aku masih menyimpan bukunya.'),
+  n('Sebuah buku bersampul hitam dengan segel berbentuk lingkaran bercelah diletakkan di atas meja. Gyro menyentuhnya, dan simbol di tangannya menyala.'), sfx('chime'),
+  n('Halaman-halamannya membuka sendiri.'),
+  np('Isi Kronik', 'Sembilan jiwa dari dunia lain telah dipanggil. Gerbang hanya dapat ditutup oleh jiwa yang menanggung tanda, dan penutup gerbang tidak pernah kembali.'),
+  g('Tidak pernah... kembali?', 'surprised'),
+  sl('Berhenti membaca di situ.', 'surprised'),
+  n('Namun Gyro terus membaca. Halaman terakhir sobek. Hanya tersisa satu kalimat yang tintanya hampir pudar.'),
+  np('Isi Kronik', 'Kunci harus dibayar dengan sesuatu yang paling berharga bagi penjaganya.'),
+  g('Paling berharga...', 'sad'),
+  a('Gyro, jangan dipikirkan dulu. Kita belum tahu semuanya.', 'worried'),
+  np('Nenek Pustakawan', 'Ada satu hal lagi. Ayahmu meninggalkan sesuatu untukmu, Nak. Katanya, "Berikan pada Ara kalau ia membawa seorang pemuda dengan tanda di tangannya."'),
+  n('Ara terpaku. Nenek itu menyerahkan sebuah buku catatan kecil yang sudah lusuh.'),
+
+  /* ---------------- BAB 12 ---------------- */
+  chap('BAB 12', 'Surat dari Ayah', 'Penginapan Valmoor'),
+  ...sc('bedroom', 'night', 'sad'),
+  show('gyro', 'neutral', 'left'), show('ara', 'sad', 'right'),
+  n('Malam itu, Ara duduk di ujung tempat tidur sambil memegang buku catatan ayahnya. Ia belum membukanya sejak sore.'),
+  a('Aku takut membacanya.', 'sad'),
+  g('Mau kutemani?', 'neutral'),
+  a('...Tolong.', 'worried'),
+  n('Mereka membuka halaman pertama bersama-sama. Tulisan tangan yang rapi dan hangat.'),
+  np('Catatan Kael', 'Untuk Ara, putriku. Jika kamu membaca ini, berarti aku gagal pulang. Maafkan Ayah.'),
+  np('Catatan Kael', 'Sepuluh tahun lalu, retakan pertama membelah langit di atas desa kita. Ibumu melindungimu dan tidak selamat. Aku bersumpah akan menutup retakan itu apa pun harganya.'),
+  np('Catatan Kael', 'Aku bukan jiwa dari dunia lain. Aku hanya penjaga yang meminjam kekuatan sebuah tanda. Itu sebabnya aku hanya mampu menunda, bukan menutupnya.'),
+  np('Catatan Kael', 'Suatu hari akan datang seorang jiwa dengan tanda yang sebenarnya. Jangan membencinya, Ara. Ia tidak memilih beban itu. Jadilah temannya, seperti Ibumu pernah menjadi temanku.'),
+  n('Ara menutup bukunya. Bahunya gemetar.'),
+  a('Jadi... waktu aku menemukanmu di padang rumput... Ayah sudah menulis semua ini.', 'sad'),
+  g('Ara...', 'sad'),
+  a('Aku tidak menolongmu karena itu, Gyro. Aku bahkan belum tahu waktu itu. Tapi... aku takut kamu mengira semuanya hanya rencana.', 'sad'),
+  ch(['Aku tahu. Kamu menolongku karena kamu orang baik.', 'c12a'], ['Aku nggak peduli alasannya. Kamu temanku.', 'c12b']),
+  label('c12a'),
+  g('Aku tahu. Kamu menolongku karena kamu orang baik.', 'smile'),
+  a('Aku... ini lebih berat dari kelihatannya.', 'sad'),
+  go('c12j'),
+  label('c12b'),
+  g('Aku nggak peduli alasannya. Kamu temanku.', 'smile'),
+  a('Bodoh. Kamu bodoh sekali.', 'sad'),
+  label('c12j'),
+  n('Ara menangis tanpa suara. Gyro tidak mengatakan apa-apa. Ia hanya duduk di sampingnya sampai tangisnya reda.'),
+  a('Gyro... jangan pergi tanpa memberitahuku. Janji?', 'worried'),
+  g('...Aku janji.', 'sad'),
+  th('Entah aku bisa menepati janji itu atau tidak.', 'sad'),
+
+  /* ---------------- BAB 13 ---------------- */
+  chap('BAB 13', 'Api Unggun di Kaki Gunung', 'Menuju Gerbang'),
+  ...sc('camp', 'night', 'emotional'),
+  show('gyro', 'neutral', 'left'), show('selene', 'neutral', 'right'),
+  n('Menurut petunjuk Kael, Gerbang Jiwa berada di puncak Gunung Hallow, tiga hari perjalanan dari Valmoor. Malam kedua, Ara tertidur lebih dulu.'),
+  n('Gyro dan Selene berjaga di dekat api unggun.'),
+  sl('Kamu belum tidur.', 'neutral'),
+  g('Kamu juga.', 'neutral'),
+  n('Hening cukup lama. Kayu bakar berderak.'),
+  sl('Aku punya adik laki-laki. Namanya Lian.', 'sad'),
+  g('...Punya?', 'worried'),
+  sl('Dia hilang waktu usianya delapan tahun. Retakan kecil muncul di dekat sungai tempat kami bermain. Aku memegang tangannya, lalu tangannya terlepas.', 'sad'),
+  g('Selene...', 'sad'),
+  sl('Sejak itu aku belajar pedang. Supaya aku tidak pernah lagi hanya bisa menonton.', 'sad'),
+  cg('campfire'),
+  g('Kalau begitu, kenapa kamu dingin pada orang lain?', 'neutral'),
+  sl('Karena orang yang dekat bisa hilang.', 'neutral'),
+  g('Aku pernah mengira begitu juga. Aku dulu berpikir, kalau aku tidak berharap, aku tidak bisa kecewa.', 'sad'),
+  sl('Dan?', 'neutral'),
+  g('Ternyata hidup seperti itu cuma terasa sepi.', 'smile'),
+  n('Selene menatap api lama sekali, lalu melepas liontin perak kecil dari lehernya.'),
+  sl('Ini milik Lian. Aku selalu membawanya. Pegang ini selama kita di gunung.', 'smile'),
+  g('Aku tidak bisa menerimanya...', 'surprised'),
+  sl('Bukan hadiah. Pinjaman. Kamu harus mengembalikannya hidup-hidup.', 'smile'),
+  n('Untuk pertama kalinya, Selene tersenyum tanpa ragu.'),
+  cg(null),
+  n('Dari balik selimutnya, Ara pura-pura tidur dengan senyum yang tidak bisa disembunyikan.'),
+
+  /* ---------------- BAB 14 ---------------- */
+  chap('BAB 14', 'Gua Cermin', 'Kaki Gunung Hallow'),
+  ...sc('cave', 'night', 'mystery'),
+  show('gyro', 'surprised', 'left'), show('ara', 'surprised', 'center'), show('selene', 'neutral', 'right'),
+  n('Satu-satunya jalan menuju puncak adalah Gua Cermin. Dinding kristalnya memantulkan bukan wajah, tetapi kenangan.'),
+  a('Cantik sekali... tapi kenapa aku merasa diawasi?', 'worried'),
+  sl('Jangan lihat ke dinding terlalu lama.', 'neutral'),
+  n('Namun Gyro sudah terlanjur melihat. Di salah satu kristal, tampak sebuah kamar sempit. Seorang wanita tua duduk memandangi ponsel yang tidak pernah berdering.'),
+  th('Ibu...', 'sad'),
+  np('Suara ibu', 'Gyro... kamu sudah makan?'),
+  g('Ibu... aku belum sempat pulang...', 'sad'),
+  a('Gyro! Jangan dengarkan!', 'worried'),
+  show('shade', 'neutral', 'center'), sfx('roar'),
+  n('Dari kristal itu, Bayangan raksasa muncul menyerupai sosok atasannya yang pernah mencaci Gyro.'),
+  np('Bayangan', 'Kamu tidak berguna. Pulanglah. Lupakan dunia ini. Tidak ada yang akan menunggu.'),
+  g('Aku...', 'sad'),
+  sl('Gyro!', 'angry'),
+  n('Selene menebas, tetapi sosok itu hanya terbelah lalu menyatu kembali.'), sfx('clash'),
+  a('Kalau dia terbuat dari kata-kata yang menyakitkan, kita nggak bisa melawannya dengan pedang!', 'surprised'),
+  g('Kamu benar...', 'surprised'),
+  n('Gyro menarik napas panjang. Ia mengingat sup hangat, teh herbal, pagi yang gosong, lentera yang terbang ke langit.'),
+  g('Mungkin aku dulu gagal. Mungkin aku dulu nggak berguna di dunia itu. Tapi hari ini...', 'neutral'),
+  g('...ada orang yang menungguku pulang. Aku nggak akan percaya padamu lagi.', 'angry'),
+  flash(), sfx('heal'),
+  n('Tanda di tangannya menyala hangat. Bayangan itu meledak menjadi serpihan cahaya.'),
+  hide('shade'),
+  sl('Tandamu... berubah.', 'surprised'),
+  n('Simbol di telapak tangan Gyro kini bercabang menjadi tiga garis. Satu menyala biru, satu ungu, satu perak.'),
+  a('Biru untuk Gyro... ungu untuk aku... perak untuk Selene?', 'surprised'),
+  g('Kita... terhubung?', 'surprised'),
+
+  /* ---------------- BAB 15 ---------------- */
+  chap('BAB 15', 'Jiwa yang Pertama', 'Puncak Gunung Hallow'),
+  ...sc('gate', 'night', 'mystery'),
+  show('gyro', 'neutral', 'left'), show('ara', 'neutral', 'center'), show('selene', 'neutral', 'right'),
+  n('Puncak gunung bukan sebuah puncak. Di atas langit yang tidak berujung, sebuah cincin cahaya besar melayang, retak di banyak tempat.'),
+  g('Itu Gerbang Jiwa...', 'surprised'),
+  show('observer', 'neutral', 'center'),
+  ob('Selamat datang. Kamu datang lebih cepat dari yang kuduga.'),
+  sl('Sang Pengamat!', 'angry'),
+  ob('Panggil aku Ren. Itu nama yang kupakai sebelum dunia ini mengambil semuanya.'),
+  n('Ia melepas tudungnya. Seorang pria muda berambut hitam dengan mata yang jauh lebih tua dari wajahnya. Wajah yang terlihat seperti seseorang dari kota tempat Gyro berasal.'),
+  g('Kamu... dari duniaku?', 'surprised'),
+  ob('Aku jiwa yang pertama. Delapan puluh tahun lalu aku menutup gerbang ini. Tetapi menutup berarti menjadi penjaganya. Tidak bisa pergi, tidak bisa mati.'),
+  ob('Aku menyaksikan delapan jiwa setelahku datang, menutup gerbang, dan lenyap. Satu per satu. Dan setiap kali, retakan muncul lagi.'),
+  a('Delapan... itu artinya Gyro yang kesembilan.', 'worried'),
+  ob('Benar. Dunia ini memakan jiwa-jiwa yang dipanggil, lalu memanggil yang baru. Aku lelah menyaksikannya.'),
+  ob('Karena itu, kali ini aku akan menghancurkan gerbangnya. Semua jiwa akan pulang. Dunia ini... akan berakhir.'),
+  sl('Itu pembunuhan massal!', 'angry'),
+  ob('Itu belas kasihan.'),
+  g('Ren... apa kamu pernah mencoba menutup gerbang itu bersama orang lain?', 'neutral'),
+  ob('...Tidak. Aku selalu sendiri.'),
+  g('Aku nggak mau jadi yang kesembilan. Dan aku nggak mau dunia ini hancur.', 'angry'),
+  ob('Kamu terlalu naif, Hanaki Gyro.'),
+  g('Mungkin. Tapi aku nggak sendirian.', 'smile'),
+  n('Ren terdiam, lalu perlahan memudar menjadi cahaya.'),
+  ob('Aku memberimu satu malam. Besok, di gerbang, kita selesaikan.'),
+
+  /* ---------------- BAB 16 ---------------- */
+  chap('BAB 16', 'Malam Sebelum Gerbang', 'Pendakian terakhir'),
+  ...sc('camp', 'night', 'sad'),
+  show('gyro', 'sad', 'left'), show('ara', 'worried', 'right'), show('selene', 'neutral', 'center'),
+  n('Mereka berkemah di bawah gerbang. Tidak ada yang bisa tidur. Gyro duduk sendirian di tepi tebing, membawa liontin Lian di tangannya.'),
+  th('Kalau aku yang menutup gerbang itu, aku tidak akan kembali. Tapi kalau tidak, banyak orang akan mati.', 'sad'),
+  n('Ia berdiri pelan, hendak berjalan menuju gerbang sebelum fajar.'),
+  a('Janji kita, Gyro.', 'angry'),
+  show('ara', 'angry', 'right'),
+  g('Ara?! Kamu...', 'surprised'),
+  a('Aku sudah menebak! Kamu itu buruk sekali kalau berbohong, ingat?!', 'angry'),
+  sl('Kami berdua menunggumu dari tadi.', 'neutral'),
+  ch(['Aku nggak mau kalian terluka. Biar aku saja.', 'c16a'], ['Aku takut. Tolong temani aku.', 'c16b']),
+  label('c16a'),
+  g('Aku nggak mau kalian terluka. Biar aku saja.', 'sad'),
+  a('Teman nggak meninggalkan teman! Aku menyelamatkanmu bukan supaya kamu menyerahkan diri!', 'angry'),
+  go('c16j'),
+  label('c16b'),
+  g('Aku takut. Tolong temani aku.', 'sad'),
+  a('Dari tadi kek bilang begitu!', 'angry'),
+  label('c16j'),
+  sl('Tandamu punya tiga garis. Artinya beban itu bisa dibagi. Ren tidak pernah mencobanya.', 'neutral'),
+  a('Kita akan menutup gerbang itu bersama. Kalau perlu menunggu, aku akan menunggu.', 'sad'),
+  g('Menunggu... bisa bertahun-tahun, Ara.', 'sad'),
+  a('Aku sudah terbiasa menunggu. Tapi kali ini, aku tahu siapa yang kutunggu.', 'smile'),
+  n('Gyro tidak sanggup menjawab. Ia hanya mengangguk dengan mata berkaca-kaca. Selene meletakkan tangan di bahunya.'),
+  sl('Besok kita bertarung bersama. Itu janjiku.', 'smile'),
+  n('Di atas mereka, retakan di Gerbang Jiwa berkedip pelan, seperti jantung yang hampir berhenti.'),
+
+  /* ---------------- BAB 17 ---------------- */
+  chap('BAB 17', 'Gerbang Jiwa', 'Fajar terakhir'),
+  ...sc('gate', 'night', 'battle'),
+  show('gyro', 'neutral', 'left'), show('ara', 'neutral', 'center'), show('selene', 'neutral', 'right'),
+  n('Fajar datang dengan cahaya yang menyakitkan. Di bawah cincin yang retak, ratusan Bayangan merayap keluar.'),
+  show('shade', 'neutral', 'center'), sfx('roar'),
+  sl('Aku akan menahan mereka. Fokus pada gerbang!', 'angry'),
+  a('Aku akan melindungimu! Pergi, Gyro!', 'angry'),
+  sfx('clash'), shake(),
+  n('Selene menebas Bayangan satu demi satu, dengan gerakan paling indah yang pernah dilihat Gyro. Ara merapal perisai berlapis, cahaya ungunya menyapu serangan yang mengarah ke punggung mereka.'),
+  hide('shade'),
+  n('Gyro menaiki tangga cahaya, selangkah demi selangkah, menuju cincin besar itu.'),
+  show('observer', 'neutral', 'center'),
+  cg('gatefight'),
+  ob('Aku sudah bilang. Kamu akan menyesal.'),
+  g('Mungkin. Tapi aku yang memilih.', 'neutral'),
+  ob('Menyerahlah! Mereka akan melupakanmu! Dunia selalu melupakan penjaga gerbangnya!', 'angry'),
+  g('Ren... apa kamu pernah menulis harapan di sebuah lentera?', 'neutral'),
+  n('Ren terdiam.'),
+  ob('...Apa?'),
+  g('Di desa tempatku tinggal ada festival. Orang-orang menuliskan harapan terdalamnya dan melepasnya ke langit. Harapan Ara adalah supaya ia nggak sendirian lagi.', 'smile'),
+  g('Kamu bukan sendirian karena dunia memakanmu, Ren. Kamu sendirian karena kamu memilih menyendiri.', 'sad'),
+  n('Cahaya dari tanda tiga garis di tangan Gyro memancar, menyentuh dada Ren. Untuk sesaat, kenangan-kenangan hangat dari Lissel mengalir ke dalam benak lelaki itu.'), sfx('chime'),
+  ob('Hangat... sudah berapa lama aku tidak merasa...', 'sad'),
+  cg(null),
+  n('Ren menjatuhkan tangannya. Ia tidak lagi menyerang.'),
+  ob('Ayo, lakukan. Biar aku bantu.'),
+
+  /* ---------------- BAB 18 ---------------- */
+  chap('BAB 18', 'Cahaya yang Menjaga', 'Harga sebuah kunci'),
+  ...sc('gate', 'night', 'sad'),
+  show('gyro', 'neutral', 'center'), show('observer', 'neutral', 'right'),
+  n('Ren berdiri di samping Gyro di hadapan Gerbang yang retak. Ia memegang bahunya. Tiga garis tanda bersinar bersamaan.'),
+  ob('Kunci akan menutup gerbang. Kamu akan menjadi penjaga baru. Tubuhmu akan memudar dan menjadi cahaya.'),
+  ob('Tetapi aku akan menanggung separuh bebannya. Dan mungkin... mungkin karena kamu tidak sendirian... kamu masih bisa pulang. Suatu hari.'),
+  g('Mungkin?', 'smile'),
+  ob('Aku tidak pernah mencobanya bersama orang lain.', 'neutral'),
+  g('Cukup. Itu sudah lebih baik dari tidak ada sama sekali.', 'smile'),
+  show('ara', 'sad', 'left'), show('selene', 'sad', 'center'),
+  a('Gyro! Apa yang terjadi?!', 'surprised'),
+  g('Aku harus tinggal di gerbang untuk sementara. Cuma sementara.', 'smile'),
+  a('Berapa lama?', 'sad'),
+  g('Aku nggak tahu.', 'sad'),
+  cg('farewell'),
+  n('Cahaya mulai menyelimuti tubuh Gyro. Kakinya perlahan memudar menjadi butiran bintang.'), sfx('heal'),
+  sl('Kembalikan liontin itu padaku. Hidup-hidup. Kamu sudah berjanji.', 'sad'),
+  g('Aku akan mengembalikannya. Aku janji, Selene.', 'smile'),
+  a('Gyro... jangan pergi...', 'sad'),
+  g('Ara. Terima kasih sudah menemukanku di padang rumput itu.', 'smile'),
+  a('Jangan bicara seperti perpisahan! Kamu masih harus mencuci piring besok!', 'sad'),
+  g('Hehe... iya. Besok.', 'smile'),
+  g('Tunggu aku di festival lentera. Tulis harapan yang sama. Aku akan membacanya dari atas sana.', 'smile'),
+  a('Aku akan menunggu. Seribu tahun pun akan kutunggu. Jadi... pulanglah.', 'sad'),
+  n('Cahaya putih meledak. Cincin besar itu menutup perlahan, retakan demi retakan lenyap seperti luka yang sembuh.'),
+  flash(), sfx('chime'),
+  cg(null),
+  n('Tanda di tangan Ara dan Selene menghilang. Langit kembali biru. Gerbang itu tak lagi terlihat.'),
+  a('...Gyro?', 'sad'),
+  n('Tidak ada jawaban. Hanya angin dan tangisan Ara yang pecah tak tertahan. Selene memeluknya, menangis dalam diam untuk pertama kalinya sejak kecil.'),
+
+  /* ---------------- BAB 18b: RUANG DI ANTARA ---------------- */
+  chap('BAB 18½', 'Ruang di Antara', 'Di dalam Gerbang'),
+  ...sc('limbo', 'night', 'limbo'),
+  show('gyro', 'sad', 'center'),
+  n('Tidak ada atas, tidak ada bawah. Gyro mengambang di ruang tanpa waktu, ditemani ribuan serpihan cahaya yang berbisik pelan.'), sfx('wind'),
+  th('Berapa lama aku di sini? Sehari? Seribu hari?', 'sad'),
+  show('wisp', 'neutral', 'right'),
+  np('Wisp', 'Kamu... hangat. Sudah lama tidak ada yang hangat di sini.'),
+  g('Kamu siapa?', 'surprised'),
+  np('Wisp', 'Aku jiwa kecil yang tersesat. Para penjaga sebelum kamu menitipkan kami di sini. Kami hanya ingin pulang.'),
+  g('Aku juga.', 'sad'),
+  n('Gyro menutup mata. Ia mengingat bau sup yang gosong, tawa Ara, dan roti bulat Kakek Bernard yang selalu terlalu keras.'), sfx('heartbeat'),
+  th('Orang-orang itu... masih menunggu. Aku bisa merasakannya.', 'smile'),
+  np('Wisp', 'Benang itu... ada di dadamu. Benang tipis berwarna ungu. Ikuti dia.'),
+  n('Di dada Gyro, tanda tiga garis berdenyut selaras dengan sesuatu yang jauh, jauh sekali. Suara Ara, samar: pulanglah.'),
+  cg('limbo'),
+  g('Aku datang, Ara. Tunggu sedikit lagi.', 'smile'),
+  n('Satu per satu serpihan cahaya ikut bergerak, menyusun jalan menuju bintang yang paling terang. Wisp kecil itu terbang di depannya, menuntun.'), sfx('chime'),
+  cg(null),
+  /* ---------------- BAB 19 ---------------- */
+  chap('BAB 19', 'Satu Tahun Menunggu', 'Desa Lissel'),
+  ...sc('cottage', 'day', 'sad'),
+  show('ara', 'neutral', 'center'), show('shiro', 'neutral', 'left'),
+  n('Musim berganti. Desa Lissel kembali damai. Tidak ada lagi retakan di langit.'),
+  n('Tetapi di sebuah rumah kecil di pinggiran desa, ada satu tempat tidur tikar yang selalu dirapikan setiap pagi.'),
+  a('Gyro, bangun... eh.', 'sad'),
+  n('Ara tersenyum getir. Ia terbiasa berbicara pada ruang kosong.'),
+  a('Hari ini aku sudah belajar memasak sup, tahu? Hampir nggak gosong. Kamu pasti kaget.', 'smile'),
+  sh('Nyaa...', 'neutral'), sfx('meow'),
+  ...sc('bakery', 'day', 'village'),
+  show('ara', 'smile', 'right'),
+  np('Kakek Bernard', 'Dua roti bulat. Seperti biasa. Satu untukmu...'),
+  np('Kakek Bernard', '...dan satu lagi untuk temanmu yang sedang pergi jauh.'),
+  a('Terima kasih, Kek.', 'smile'),
+  n('Setiap minggu, Ara membeli dua roti. Roti kedua selalu ia taruh di teras rumah, hingga mengeras dan dimakan burung.'),
+  ...sc('guild', 'day', 'sad'),
+  show('selene', 'neutral', 'left'), show('ara', 'neutral', 'right'),
+  np('Liana', 'Selene sekarang peringkat S. Tapi dia menolak semua misi di luar Lissel.'),
+  sl('Aku punya janji untuk dijaga.', 'neutral'),
+  a('Kamu masih membawa liontin itu?', 'smile'),
+  sl('Tidak. Aku meninggalkannya di batu reruntuhan. Supaya dia tahu ke mana harus kembali.', 'smile'),
+  n('Setiap sore, mereka berdua mengunjungi reruntuhan di hutan. Menunggu. Berbicara pada batu yang tak menjawab.'),
+  ...sc('ruins', 'night', 'sad'),
+  show('ara', 'sad', 'center'),
+  a('Satu tahun lagi. Hari ini genap satu tahun, Gyro.', 'sad'),
+  a('Kalau kamu dengar... aku nggak akan berhenti menunggu. Tapi tolong... cepatlah pulang.', 'sad'),
+  n('Batu itu diam. Hanya satu simbol kecil yang berkedip pelan, seakan mendengar.'), sfx('chime'),
+
+  /* ---------------- BAB 20 ---------------- */
+  chap('BAB 20', 'Kesempatan Kedua', 'Festival Lentera'),
+  ...sc('festival', 'night', 'emotional'),
+  show('ara', 'smile', 'left'), show('selene', 'smile', 'right'),
+  n('Malam festival lentera kembali tiba. Lissel bersinar seperti satu tahun yang lalu. Hanya satu hal yang berbeda.'),
+  np('Liana', 'Kalian berdua tidak apa-apa?'),
+  a('Aku baik-baik saja, Liana. Hari ini hari yang bagus.', 'smile'),
+  sl('Ara berbohong. Tangannya gemetar.', 'neutral'),
+  a('Selene!', 'angry'),
+  n('Mereka menuliskan harapan pada lentera. Harapan yang sama persis dengan tahun lalu.'),
+  a('Aku menulis... agar aku nggak sendirian lagi. Dan kali ini aku tambahkan: pulanglah, Gyro.', 'smile'),
+  n('Lentera mereka naik ke langit, menyatu dengan ratusan cahaya lain.'), sfx('chime'),
+  ...sc('meadow', 'night', 'hope'),
+  show('ara', 'sad', 'center'),
+  n('Ara berjalan sendirian ke padang rumput tempat ia menemukan Gyro dulu. Bintang-bintang bertaburan.'),
+  a('Gyro... aku sudah bilang, aku akan menunggu.', 'sad'),
+  n('Tiba-tiba, di langit, satu bintang jatuh perlahan. Bukan bintang jatuh, tetapi cahaya putih lembut yang turun, semakin dekat, semakin hangat.'), sfx('heal'),
+  a('Itu...?', 'surprised'),
+  n('Cahaya itu menyentuh rumput, membentuk siluet seorang pemuda berpakaian cokelat. Sebuah liontin perak tergenggam di tangannya.'),
+  show('gyro', 'surprised', 'right'),
+  g('...Ara?', 'surprised'),
+  a('G... Gyro?', 'surprised'),
+  cg('reunion'),
+  g('Aku pulang. Maaf lama.', 'smile'),
+  n('Ara berlari. Ia menabrak Gyro sampai keduanya jatuh ke rumput, menangis dan tertawa bersamaan.'),
+  a('BODOH! BODOH! SATU TAHUN! KAMU BUTUH SATU TAHUN?!', 'happy'),
+  g('Maaf... gerbangnya cukup ramai.', 'smile'),
+  a('Aku masak sup tiap hari! Hampir nggak gosong!', 'happy'),
+  g('Itu sudah kemajuan besar.', 'smile'),
+  n('Di kejauhan, sebuah lentera terakhir melayang di atas kepala mereka. Di dalamnya tertulis dengan tinta yang sudah agak luntur: Terima kasih sudah menjadi temanku.'),
+  cg(null),
+  ...sc('village', 'day', 'hope'),
+  show('gyro', 'smile', 'left'), show('ara', 'happy', 'right'), show('selene', 'smile', 'center'),
+  n('Keesokan paginya, seluruh desa tahu. Kakek Bernard menangis sambil membentak. Liana menangis sambil tertawa. Selene menerima liontin Lian dan memeluk Gyro, sekali saja, sebentar saja.'),
+  np('Kakek Bernard', 'Dasar anak bodoh! Roti bulatmu sudah keras tiga kali!'),
+  g('Aku akan memakan semuanya.', 'smile'),
+  sl('Selamat datang kembali, Gyro.', 'smile'),
+  g('Aku pulang, Selene.', 'smile'),
+  a('Dan sekarang kamu harus mencuci piring selama setahun penuh!', 'happy'),
+  g('Aku baru sampai semalam...', 'sad'),
+  a('Itu hukuman karena membuatku menunggu!', 'angry'),
+  n('Semua tertawa. Matahari terbit di atas Desa Lissel, hangat dan lembut, seperti pagi pertama yang pernah dilihat Gyro.'),
+  th('Dulu aku mengira kesempatan kedua berarti memulai semuanya dari awal.', 'smile'),
+  th('Ternyata bukan. Kesempatan kedua berarti memilih untuk tinggal. Dan kali ini, aku memilih rumah.', 'smile'),
+  n('Hanaki Gyro tidak lagi tersesat di tengah keramaian. Ia akhirnya menemukan tempat di mana seseorang selalu menunggunya pulang.'),
+  ...sc('dawn', 'day', 'finale'),
+  show('gyro', 'smile', 'center'),
+  n('Beberapa bulan kemudian, di sebuah pagi yang biasa. Gyro terbangun lebih dulu dari Ara, untuk pertama kalinya.'),
+  n('Di meja ada dua roti bulat, sup yang hampir tidak gosong, dan secarik kertas bertuliskan tangan Ara yang berantakan: Jangan pergi ke mana-mana. Aku ke guild sebentar.'),
+  th('Dulu aku berjalan sendirian di kota yang ramai dan merasa tak terlihat.', 'sad'),
+  th('Sekarang ada yang meninggalkan catatan hanya supaya aku tahu dia pasti kembali.', 'smile'),
+  show('ara', 'happy', 'right'), show('selene', 'smile', 'left'),
+  a('Aku pulang! Ayo, semua sudah menunggu di padang rumput!', 'happy'),
+  sl('Kamu terlambat, Gyro. Aku sudah menunggu dua menit.', 'smile'),
+  g('Dua menit itu bukan apa-apa. Aku pernah menunggu setahun.', 'smile'),
+  a('Dan aku juga. Jadi kita impas.', 'smile'),
+  cg('finale'),
+  n('Mereka bertiga berjalan menyusuri padang rumput, bersama langit fajar yang merah muda. Jauh di atas, sebuah lentera tua tetap melayang, seperti seseorang yang tersenyum dari kejauhan.'), sfx('chime'),
+  th('Terima kasih, Ren. Terima kasih, Ara. Terima kasih sudah menemukanku.', 'smile'),
+  cg(null),
+  fade('black', 2000),
   { t: 'end' }
 ];
+
 const LABELS = {}; STORY.forEach((c, i) => { if (c.t === 'label') LABELS[c.n] = i; });
+
+
+/* ============================== CG (ilustrasi adegan) ============================== */
+const CG = {
+  sunset:  { bg: 'meadow', tint: 'linear-gradient(180deg,rgba(255,130,50,.5),rgba(120,40,120,.4))', c: [['gyro', 'smile', 28, 118, 16], ['ara', 'smile', 72, 118, 16]] },
+  lantern: { bg: 'festival', tint: 'radial-gradient(circle at 50% 28%,rgba(255,216,138,.4),rgba(10,16,48,.4))', c: [['ara', 'happy', 28, 118, 16], ['gyro', 'smile', 72, 118, 16]] },
+  mark:    { bg: 'bedroom', tint: 'rgba(5,8,40,.6)', c: [['gyro', 'surprised', 50, 125, 16]], glyph: 1 },
+  campfire: { bg: 'camp', tint: 'radial-gradient(circle at 50% 70%,rgba(255,170,60,.4),rgba(5,8,40,.4))', c: [['gyro', 'smile', 28, 118, 16], ['selene', 'smile', 72, 118, 16]] },
+  gatefight: { bg: 'gate', tint: 'radial-gradient(circle at 50% 40%,rgba(160,220,255,.25),rgba(20,5,60,.35))', c: [['gyro', 'neutral', 24, 118, 16], ['observer', 'neutral', 74, 128, 16]] },
+  farewell: { bg: 'gate', tint: 'radial-gradient(circle at 50% 40%,rgba(255,255,255,.5),rgba(255,200,230,.2))', c: [['ara', 'sad', 20, 108, 16], ['gyro', 'smile', 50, 118, 16], ['selene', 'sad', 82, 108, 16]] },
+  reunion: { bg: 'meadow', tint: 'linear-gradient(180deg,rgba(255,200,140,.4),rgba(255,140,170,.25))', c: [['ara', 'happy', 30, 118, 16], ['gyro', 'smile', 70, 118, 16]] },
+  limbo:   { bg: 'limbo', tint: 'radial-gradient(circle at 50% 55%,rgba(180,225,255,.3),rgba(5,3,30,.4))', c: [['gyro', 'sad', 36, 118, 16], ['wisp', 'neutral', 66, 90, 16]] },
+  finale:  { bg: 'dawn', tint: 'linear-gradient(180deg,rgba(255,220,160,.35),rgba(255,150,180,.2))', c: [['ara', 'happy', 18, 112, 16], ['gyro', 'smile', 50, 118, 16], ['selene', 'smile', 82, 112, 16]] },
+  reveal:  { bg: 'ruins', tint: 'radial-gradient(circle at 55% 40%,rgba(127,208,255,.25),rgba(5,8,40,.45))', c: [['gyro', 'surprised', 15, 90, 16], ['observer', 'neutral', 52, 128, 16], ['selene', 'surprised', 87, 90, 16]] }
+};
+function showCg(id) {
+  const box = el.cg;
+  if (!id || !CG[id]) { box.classList.remove('on'); return; }
+  const d = CG[id];
+  box.innerHTML = `<div class="cgb">${bgHTML(d.bg)}</div>` + d.c.map(([w, ex, x, h, b]) => `<div class="cgc" style="left:${x}%;height:min(${h}%,${Math.round(h * .78)}vw);bottom:${b}%">${spriteHTML(w, ex).html}</div>`).join('') +
+    (d.glyph ? `<svg class="cgg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="none" stroke="#7fd0ff" stroke-width="2"/><path d="M50 22 V78 M22 50 H78 M30 30 L70 70 M70 30 L30 70" stroke="#7fd0ff" stroke-width="1.6"/></svg>` : '') + `<div class="cgt" style="background:${d.tint}"></div>`;
+  d.c.forEach(([w, ex]) => unlock(`ch:${w}:${ex}`)); unlock('bg:' + d.bg);
+  void box.offsetWidth; box.classList.add('on'); box.dataset.id = id;
+}
 
 /* ============================== ENGINE ============================ */
 const el = {
   splash: $('#splash'), menu: $('#menu'), game: $('#game'), world: $('#world'), bgwrap: $('#bgwrap'), tone: $('#tone'), chars: $('#chars'),
   flash: $('#flash'), dlg: $('#dlg'), name: $('#nameplate'), text: $('#text'), next: $('#next'), choices: $('#choices'), black: $('#black'),
-  card: $('#card'), toast: $('#toast'), tag: $('#chapterTag'), bSkip: $('#bSkip'), bAuto: $('#bAuto')
+  cg: $('#cg'), card: $('#card'), toast: $('#toast'), tag: $('#chapterTag'), bSkip: $('#bSkip'), bAuto: $('#bAuto')
 };
-const NAME2ID = { Gyro: 'gyro', Ara: 'ara', Shiro: 'shiro', Selene: 'selene', 'Sang Pengamat': 'observer' };
+const NAME2ID = { Gyro: 'gyro', Ara: 'ara', Shiro: 'shiro', Selene: 'selene', 'Sang Pengamat': 'observer', Wisp: 'wisp' };
 const E = {
   active: false, idx: 0, mode: 'none', typing: false, tt: null, lineTimer: null, skip: false, auto: false, hist: [], snap: null, chapter: '',
   state: { bg: null, tone: 'day', bgm: null, chars: {} }, timers: [], session: 0
@@ -1275,7 +1824,7 @@ function showChar(who, expr, pos) {
 function hideChar(who) {
   const c = chars[who]; if (!c) return; c.el.classList.remove('in'); const node = c.el; setTimeout(() => node.remove(), 700); delete chars[who]; delete E.state.chars[who];
 }
-function clearChars() { Object.keys(chars).forEach(w => { chars[w].el.remove(); }); chars = {}; E.state.chars = {}; el.chars.innerHTML = ''; }
+function clearChars() { if (el.cg) el.cg.classList.remove('on'); Object.keys(chars).forEach(w => { chars[w].el.remove(); }); chars = {}; E.state.chars = {}; el.chars.innerHTML = ''; }
 function applyExprMap(map) { if (!map) return; Object.keys(map).forEach(w => { if (chars[w] && chars[w].expr !== map[w]) setExpr(w, map[w]); }); }
 function setSpeaker(id) {
   const ids = Object.keys(chars);
@@ -1363,6 +1912,7 @@ function exec(c) {
     case 'show': showChar(c.who, c.expr, c.pos); return;
     case 'hide': hideChar(c.who); return;
     case 'sfx': Snd.sfx(c.id); return;
+    case 'cg': showCg(c.id); return;
     case 'shake': el.world.classList.remove('shake'); el.dlg.classList.remove('shake'); void el.world.offsetWidth; el.world.classList.add('shake'); el.dlg.classList.add('shake'); setTimeout(() => { el.world.classList.remove('shake'); el.dlg.classList.remove('shake'); }, 650); return;
     case 'flash': el.flash.classList.remove('go'); void el.flash.offsetWidth; el.flash.classList.add('go'); return;
     case 'fade': setFade(c.to, E.skip ? 200 : c.ms); return timed(E.skip ? 220 : c.ms);
@@ -1390,7 +1940,7 @@ function pick(o) {
 }
 function endCard() {
   E.mode = 'timed'; E.skip = false; updBtns(); setFade('clear', 1500); fxMode('petals');
-  later(1800, () => { $('.c-n', el.card).textContent = 'BERSAMBUNG'; $('.c-t', el.card).textContent = 'To be continued...'; $('.c-s', el.card).textContent = 'Terima kasih sudah bermain A SECOND CHANCE'; el.black.style.transition = 'opacity 1.5s'; el.black.style.opacity = .55; el.card.classList.add('on'); });
+  later(1800, () => { $('.c-n', el.card).textContent = 'TAMAT'; $('.c-t', el.card).textContent = 'A Second Chance'; $('.c-s', el.card).textContent = 'Terima kasih sudah menemani Gyro sampai akhir'; el.black.style.transition = 'opacity 1.5s'; el.black.style.opacity = .55; el.card.classList.add('on'); });
   later(9000, () => toTitle());
 }
 
