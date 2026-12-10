@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a1030">
+<title>A SECOND CHANCE — Visual Novel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<div id="app">
+
+  <canvas id="fx"></canvas>
+
+  <!-- SPLASH -->
+  <section id="splash" class="screen on">
+    <div class="bgwrap" id="splashBg"></div>
+    <div class="menu-shade"></div>
+    <div class="splash-inner">
+      <h1 class="logo">A SECOND<br>CHANCE</h1>
+      <p id="loadmsg" class="hint">Memuat aset…</p>
+      <button id="btnStart" class="btn big" disabled>TAP TO START</button>
+      <p class="hint small">Disarankan memakai headphone &amp; mode landscape</p>
+    </div>
+  </section>
+
+  <!-- MAIN MENU -->
+  <section id="menu" class="screen">
+    <div class="bgwrap" id="menuBg"></div>
+    <div class="menu-shade"></div>
+    <div class="menu-ui">
+      <p class="eyebrow">ISEKAI VISUAL NOVEL</p>
+      <h1 class="logo">A SECOND<br>CHANCE</h1>
+      <p class="jp">セカンド・チャンス</p>
+      <nav class="menu-btns">
+        <button class="btn" id="mNew">NEW GAME</button>
+        <button class="btn" id="mCont">CONTINUE</button>
+        <button class="btn" id="mSet">SETTINGS</button>
+        <button class="btn" id="mGal">GALLERY</button>
+      </nav>
+      <p id="contInfo" class="hint small"></p>
+    </div>
+    <p class="rotate-hint">Putar perangkat ke landscape untuk pengalaman terbaik</p>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div id="world">
+      <div class="bgwrap" id="bgwrap"></div>
+      <div id="tone"></div>
+      <div id="chars"></div>
+    </div>
+    <div id="vig"></div>
+    <div id="flash"></div>
+    <div id="chapterTag"></div>
+
+    <div id="choices"></div>
+
+    <div id="dlg">
+      <div id="ctrls">
+        <button class="cbtn" id="bSkip">SKIP</button>
+        <button class="cbtn" id="bAuto">AUTO</button>
+        <button class="cbtn" id="bHist">HISTORY</button>
+        <button class="cbtn" id="bMenu">MENU</button>
+        <button class="cbtn" id="bSet">SETTINGS</button>
+      </div>
+      <div id="nameplate"></div>
+      <div id="text"></div>
+      <i id="next"></i>
+    </div>
+  </section>
+
+  <!-- OVERLAYS -->
+  <div id="ovSettings" class="overlay">
+    <div class="panel">
+      <h2>SETTINGS</h2>
+      <label>Text Speed <output id="oSpeed"></output><input type="range" id="sSpeed" min="1" max="10" step="1"></label>
+      <label>Auto-play Speed <output id="oAuto"></output><input type="range" id="sAuto" min="1" max="5" step="1"></label>
+      <label>Text Size <output id="oSize"></output><input type="range" id="sSize" min="80" max="140" step="10"></label>
+      <label>BGM Volume <output id="oBgm"></output><input type="range" id="sBgm" min="0" max="100" step="1"></label>
+      <label>Sound Effects Volume <output id="oSfx"></output><input type="range" id="sSfx" min="0" max="100" step="1"></label>
+      <div class="row">
+        <button class="btn small" id="bMute">MUTE: OFF</button>
+        <button class="btn small" id="bFull">FULLSCREEN</button>
+      </div>
+      <div class="row"><button class="btn small" data-close>CLOSE</button></div>
+    </div>
+  </div>
+
+  <div id="ovHistory" class="overlay">
+    <div class="panel wide">
+      <h2>HISTORY</h2>
+      <div id="histList"></div>
+      <div class="row"><button class="btn small" data-close>CLOSE</button></div>
+    </div>
+  </div>
+
+  <div id="ovMenu" class="overlay">
+    <div class="panel narrow">
+      <h2>MENU</h2>
+      <button class="btn" id="gResume">RESUME</button>
+      <button class="btn" id="gSave">SAVE</button>
+      <button class="btn" id="gLoad">LOAD</button>
+      <button class="btn" id="gSet">SETTINGS</button>
+      <button class="btn" id="gTitle">KEMBALI KE JUDUL</button>
+    </div>
+  </div>
+
+  <div id="ovGallery" class="overlay">
+    <div class="panel wide">
+      <h2>GALLERY</h2>
+      <div class="tabs"><button class="tab on" data-tab="bg">BACKGROUNDS</button><button class="tab" data-tab="ch">CHARACTERS</button></div>
+      <div id="galGrid"></div>
+      <p class="hint small">Item terbuka otomatis saat kamu menemukannya di dalam cerita.</p>
+      <div class="row"><button class="btn small" data-close>CLOSE</button></div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="overlay"><div id="lbArt"></div></div>
+
+  <div id="black"></div>
+  <div id="card"><div class="c-n"></div><div class="c-t"></div><div class="c-s"></div></div>
+  <div id="toast"></div>
+</div>
+<script src="script.js?v=3"></script>
+</body>
+</html>
